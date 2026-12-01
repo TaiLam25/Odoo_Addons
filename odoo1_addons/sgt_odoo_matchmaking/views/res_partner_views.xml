@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kế thừa Partner Form View để thêm Smart Button Match Making -->
+    <record id="view_partner_form_matchmaking" model="ir.ui.view">
+        <field name="name">res.partner.form.matchmaking</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_matchmaking"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-handshake-o"
+                        groups="sgt_odoo_matchmaking.group_matchmaking_user">
+                    <field name="matchmaking_count" widget="statinfo" string="Match Making"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

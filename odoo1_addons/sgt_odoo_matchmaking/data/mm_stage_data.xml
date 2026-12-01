@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 4 Giai đoạn mặc định theo yêu cầu của đề bài -->
+        <record id="stage_new" model="mm.stage">
+            <field name="name">New</field>
+            <field name="sequence">1</field>
+            <field name="fold" eval="False"/>
+            <field name="requirements">Hồ sơ kết nối mới được tạo, đang chờ xác minh nhu cầu hợp tác.</field>
+        </record>
+
+        <record id="stage_qualified" model="mm.stage">
+            <field name="name">Qualified</field>
+            <field name="sequence">2</field>
+            <field name="fold" eval="False"/>
+            <field name="requirements">Đã thẩm định nhu cầu hợp tác và mức độ phù hợp giữa hai doanh nghiệp.</field>
+        </record>
+
+        <record id="stage_proposition" model="mm.stage">
+            <field name="name">Proposition</field>
+            <field name="sequence">3</field>
+            <field name="fold" eval="False"/>
+            <field name="requirements">Đang giới thiệu thông tin và đề xuất phương án kết nối kinh doanh.</field>
+        </record>
+
+        <record id="stage_won" model="mm.stage">
+            <field name="name">Won</field>
+            <field name="sequence">4</field>
+            <field name="fold" eval="False"/>
+            <field name="requirements">Kết nối thành công! Hai bên đã thiết lập liên lạc và thống nhất hợp tác.</field>
+        </record>
+    </data>
+</odoo>

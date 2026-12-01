@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FORM VIEW WIZARD -->
+    <record id="view_crm_pipeline_excel_wizard_form" model="ir.ui.view">
+        <field name="name">crm.pipeline.excel.wizard.form</field>
+        <field name="model">crm.pipeline.excel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Xuất CRM Pipeline Ra Excel (SaigonTrade)">
+                <field name="state" invisible="1"/>
+
+                <!-- TRẠNG THÁI 1: CHỌN ĐIỀU KIỆN LỌC -->
+                <div invisible="state != 'choose'">
+                    <div class="alert alert-info" role="alert" style="margin-bottom: 15px;">
+                        <i class="fa fa-info-circle me-2"/>
+                        Hệ thống sẽ tổng hợp toàn bộ các cơ hội kinh doanh CRM theo tiêu chí lọc bên dưới và xuất thành file Excel (.xlsx) chuyên nghiệp với đầy đủ <strong>Sheet Tổng quan KPI, Biểu đồ phân tích doanh thu và Danh sách chi tiết</strong> chuẩn nhận diện thương hiệu SaigonTrade.
+                    </div>
+
+                    <group>
+                        <group string="Khoảng Thời Gian Báo Cáo">
+                            <field name="date_filter_type" widget="radio"/>
+                            <field name="date_from" placeholder="Từ ngày..."/>
+                            <field name="date_to" placeholder="Đến ngày..."/>
+                        </group>
+                        <group string="Tùy Chọn Định Dạng Báo Cáo">
+                            <field name="brand_style" widget="radio"/>
+                            <field name="include_chart"/>
+                            <field name="include_won"/>
+                            <field name="include_lost"/>
+                        </group>
+                    </group>
+
+                    <group string="Phạm Vi Phân Tích (Để trống để lấy toàn bộ)">
+                        <field name="team_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create': True}" placeholder="Chọn đội ngũ bán hàng..."/>
+                        <field name="user_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Chọn nhân viên phụ trách..."/>
+                        <field name="stage_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Chọn các giai đoạn cần xuất..."/>
+                        <field name="source_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="Chọn nguồn cơ hội..."/>
+                    </group>
+                </div>
+
+                <!-- TRẠNG THÁI 2: XUẤT FILE THÀNH CÔNG -->
+                <div invisible="state != 'get'">
+                    <div class="alert alert-success text-center" role="alert" style="padding: 20px; margin-bottom: 20px;">
+                        <h4 class="alert-heading mb-2">
+                            <i class="fa fa-check-circle me-2"/>
+                            Xuất Báo Cáo Excel Pipeline Thành Công!
+                        </h4>
+                        <p class="mb-0">
+                            Tệp tin đã được tạo xong với đầy đủ dữ liệu định dạng, công thức tính toán và biểu đồ phân tích trực quan.
+                        </p>
+                    </div>
+
+                    <group>
+                        <group string="Thống Kê Dữ Liệu Xuất">
+                            <field name="total_leads_exported" readonly="1"/>
+                            <field name="total_amount_exported" widget="monetary" readonly="1"/>
+                        </group>
+                        <group string="Tệp Tin Báo Cáo">
+                            <field name="file_name" invisible="1"/>
+                            <field name="file_data" filename="file_name" readonly="1"/>
+                        </group>
+                    </group>
+                </div>
+
+                <!-- FOOTER BUTTONS -->
+                <footer>
+                    <button name="action_export_excel"
+                            string="Xuất File Excel (XLSX)"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-file-excel-o"
+                            invisible="state != 'choose'"/>
+
+                    <button name="action_direct_download"
+                            string="Tải Trực Tiếp File Excel"
+                            type="object"
+                            class="btn-success"
+                            icon="fa-download"
+                            invisible="state != 'get'"/>
+
+                    <button name="action_back"
+                            string="Thiết Lập Lại Bộ Lọc"
+                            type="object"
+                            class="btn-secondary"
+                            icon="fa-arrow-left"
+                            invisible="state != 'get'"/>
+
+                    <button string="Đóng"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION CALL WIZARD -->
+    <record id="action_crm_pipeline_excel_wizard" model="ir.actions.act_window">
+        <field name="name">Xuất CRM Pipeline Ra Excel</field>
+        <field name="res_model">crm.pipeline.excel.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_crm_pipeline_excel_wizard_form"/>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list,kanban</field>
+    </record>
+</odoo>

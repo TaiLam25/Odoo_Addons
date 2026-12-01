@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default Deadline Configuration -->
+        <record id="hrm_deadline_config_default" model="hrm.deadline.config">
+            <field name="name">Default</field>
+            <field name="warn_days">3</field>
+            <field name="danger_days">5</field>
+            <field name="color_ok">#22c55e</field>
+            <field name="color_warn">#f59e0b</field>
+            <field name="color_danger">#ef4444</field>
+        </record>
+    </data>
+</odoo>

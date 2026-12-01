@@ -1,0 +1,371 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sgt_sales_kpi.SalesKpiDashboard">
+        <div class="o_action sgt-sales-kpi-dashboard">
+            <!-- 1. HERO HEADER (Saigon Trade Brand Style: White card with Red Left Border, No Icons) -->
+            <div class="sgt-dashboard-hero">
+                <div>
+                    <h1 class="sgt-hero-title">Dashboard KPI Doanh Số</h1>
+                    <p class="sgt-hero-subtitle">
+                        Hệ thống theo dõi mục tiêu doanh số, nhịp độ hoàn thành (Pacing) và phao cứu số CRM
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="sgt-hero-badge">
+                        <t t-esc="state.selectedPeriodDisplay"/>
+                    </span>
+                    <span t-attf-class="sgt-hero-rate {{ rateClass }}">
+                        <t t-esc="state.kpis.overall_rate"/>% Hoàn thành
+                    </span>
+                    <button class="btn-sgt-secondary" t-on-click="refreshDashboard">
+                        Làm mới
+                    </button>
+                    <button t-if="state.isManager" class="btn-sgt-primary" t-on-click="openBatchWizard">
+                        Thiết lập nhanh
+                    </button>
+                    <button class="btn-sgt-secondary" t-on-click="openAlertView">
+                        Cảnh báo KPI
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. THANH BỘ LỌC (FILTER BAR) -->
+            <div class="sgt-filter-card">
+                <div class="row g-3 align-items-end">
+                    <!-- Period Filter -->
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label class="filter-label" for="filter_period">Kỳ đánh giá</label>
+                        <select id="filter_period" 
+                                class="form-select form-select-sm" 
+                                t-model="state.filters.period" 
+                                t-on-change="onFilterChange">
+                            <option value="all">Tất cả các kỳ</option>
+                            <t t-foreach="state.filterOptions.periods" t-as="p" t-key="p">
+                                <option t-att-value="p" t-esc="formatPeriod(p)"/>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Salesperson Filter -->
+                    <div class="col-12 col-sm-6 col-md-3" t-if="state.isManager">
+                        <label class="filter-label" for="filter_salesperson">Nhân viên Sales</label>
+                        <select id="filter_salesperson" 
+                                class="form-select form-select-sm" 
+                                t-model="state.filters.user_id" 
+                                t-on-change="onFilterChange">
+                            <option value="">Tất cả nhân viên</option>
+                            <t t-foreach="state.filterOptions.salespeople" t-as="u" t-key="u.id">
+                                <option t-att-value="u.id" t-esc="u.name"/>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Sales Team Filter -->
+                    <div class="col-12 col-sm-6 col-md-3" t-if="state.isManager">
+                        <label class="filter-label" for="filter_team">Đội nhóm Sales</label>
+                        <select id="filter_team" 
+                                class="form-select form-select-sm" 
+                                t-model="state.filters.team_id" 
+                                t-on-change="onFilterChange">
+                            <option value="">Tất cả đội nhóm</option>
+                            <t t-foreach="state.filterOptions.teams" t-as="tm" t-key="tm.id">
+                                <option t-att-value="tm.id" t-esc="tm.name"/>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- KPI Source Filter -->
+                    <div class="col-12 col-sm-6 col-md-2">
+                        <label class="filter-label" for="filter_source">Nguồn doanh số</label>
+                        <select id="filter_source" 
+                                class="form-select form-select-sm" 
+                                t-model="state.filters.kpi_source" 
+                                t-on-change="onFilterChange">
+                            <option value="">Tất cả nguồn</option>
+                            <option value="crm">CRM Won Deals</option>
+                            <option value="sale">Sale Orders</option>
+                        </select>
+                    </div>
+
+                    <!-- Reset Filter Button -->
+                    <div class="col-12 col-sm-6 col-md-1">
+                        <button class="btn btn-sm w-100 btn-filter-reset" 
+                                t-on-click="resetFilters" 
+                                title="Đặt lại bộ lọc mặc định">
+                            Đặt lại
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. TRẠNG THÁI ĐANG TẢI (LOADING) -->
+            <div t-if="state.isLoading" class="sgt-loading-card">
+                <div class="spinner-border" role="status">
+                    <span class="visually-hidden">Đang tải...</span>
+                </div>
+                <div class="loading-text">Đang đồng bộ số liệu KPI...</div>
+            </div>
+
+            <!-- 4. TRẠNG THÁI KHÔNG CÓ DỮ LIỆU (EMPTY STATE) -->
+            <div t-elif="state.leaderboard.length === 0" class="sgt-empty-card">
+                <div class="empty-title">Chưa có dữ liệu KPI cho kỳ được chọn</div>
+                <div class="empty-subtitle">
+                    Không tìm thấy bản ghi chỉ tiêu KPI nào trong kỳ <strong t-esc="state.selectedPeriodDisplay"/>.
+                </div>
+                <button t-if="state.isManager" class="btn-sgt-primary" t-on-click="openBatchWizard">
+                    Thiết lập nhanh KPI
+                </button>
+            </div>
+
+            <!-- 5. NỘI DUNG CHÍNH (SCORECARDS + CHARTS + LEADERBOARD) -->
+            <div t-else="">
+                <!-- 6 THẺ CHỈ SỐ KPI ĐIỀU HÀNH (Minimalist Clean Cards) -->
+                <div class="sgt-kpi-grid">
+                    <!-- 1. Target -->
+                    <div class="sgt-kpi-card">
+                        <div class="sgt-kpi-header">
+                            <span class="sgt-kpi-title">Tổng Chỉ Tiêu</span>
+                        </div>
+                        <div class="sgt-kpi-value" t-esc="formatCurrency(state.kpis.total_target)"/>
+                        <div class="sgt-kpi-sub">
+                            <span><t t-esc="state.kpis.kpi_count"/> nhân viên</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Actual (Highlight Red Accent) -->
+                    <div class="sgt-kpi-card highlight">
+                        <div class="sgt-kpi-header">
+                            <span class="sgt-kpi-title" style="color: #C91D25;">Thực Đạt Doanh Số</span>
+                        </div>
+                        <div class="sgt-kpi-value red-accent" t-esc="formatCurrency(state.kpis.total_actual)"/>
+                        <div class="sgt-kpi-sub">
+                            <span><t t-esc="state.kpis.achieved_count"/> cán đích</span>
+                            <span class="fw-bold"><t t-esc="state.kpis.overall_rate"/>%</span>
+                        </div>
+                        <div class="sgt-mini-progress">
+                            <div class="sgt-mini-progress-bar" t-attf-style="width: {{ Math.min(100, state.kpis.overall_rate) }}%"/>
+                        </div>
+                    </div>
+
+                    <!-- 3. Remaining Gap -->
+                    <div class="sgt-kpi-card">
+                        <div class="sgt-kpi-header">
+                            <span class="sgt-kpi-title">Khoảng Cách Về Đích</span>
+                        </div>
+                        <div class="sgt-kpi-value" t-esc="formatCurrency(state.kpis.total_remaining)"/>
+                        <div class="sgt-kpi-sub">
+                            <span>Còn thiếu so với mục tiêu</span>
+                        </div>
+                    </div>
+
+                    <!-- 4. Forecast -->
+                    <div class="sgt-kpi-card">
+                        <div class="sgt-kpi-header">
+                            <span class="sgt-kpi-title">Dự Báo Cuối Kỳ</span>
+                        </div>
+                        <div class="sgt-kpi-value" t-esc="formatCurrency(state.kpis.total_forecast)"/>
+                        <div class="sgt-kpi-sub">
+                            <span>Dự kiến đạt <t t-esc="state.kpis.forecast_rate"/>%</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Required Daily -->
+                    <div class="sgt-kpi-card">
+                        <div class="sgt-kpi-header">
+                            <span class="sgt-kpi-title">Tốc Độ Cần Chốt</span>
+                        </div>
+                        <div class="sgt-kpi-value red-accent" t-esc="formatCurrency(state.kpis.total_required_daily)"/>
+                        <div class="sgt-kpi-sub">
+                            <span>Mức chốt hàng ngày</span>
+                        </div>
+                    </div>
+
+                    <!-- 6. CRM Rescue Pipeline -->
+                    <div class="sgt-kpi-card">
+                        <div class="sgt-kpi-header">
+                            <span class="sgt-kpi-title">Phao Cứu Số CRM</span>
+                        </div>
+                        <div class="sgt-kpi-value" t-esc="formatCurrency(state.kpis.rescue.revenue)"/>
+                        <div class="sgt-kpi-sub">
+                            <span><t t-esc="state.kpis.rescue.deal_count"/> deals mở</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KHU VỰC BIỂU ĐỒ (Clean Card Containers, No Icons) -->
+                <div class="sgt-charts-grid">
+                    <!-- HÀNG 1: Target vs Actual (Col 8) + Pacing Breakdown (Col 4) -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-lg-8">
+                            <div class="sgt-chart-card">
+                                <div class="sgt-chart-header">
+                                    <div class="sgt-chart-title">So Sánh Chỉ Tiêu vs Thực Đạt theo Nhân Viên</div>
+                                    <div class="sgt-chart-subtitle">Đối soát mức độ hoàn thành doanh số thực tế so với chỉ tiêu giao phó</div>
+                                </div>
+                                <div class="canvas-container">
+                                    <canvas t-ref="chartSalesperson"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-4">
+                            <div class="sgt-chart-card">
+                                <div class="sgt-chart-header">
+                                    <div class="sgt-chart-title">Cơ Cấu Nhịp Độ Tiến Độ</div>
+                                    <div class="sgt-chart-subtitle">Phân bổ nhân sự theo các mức độ rủi ro tiến độ</div>
+                                </div>
+                                <div class="canvas-container">
+                                    <canvas t-ref="chartPacing"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HÀNG 2: Monthly Trend (Col 7) + Contribution (Col 5) -->
+                    <div class="row g-3">
+                        <div class="col-12 col-lg-7">
+                            <div class="sgt-chart-card">
+                                <div class="sgt-chart-header">
+                                    <div class="sgt-chart-title">Xu Hướng Doanh Số &amp; Chỉ Tiêu Qua Các Tháng</div>
+                                    <div class="sgt-chart-subtitle">Biến động doanh thu thực tế và chỉ tiêu qua chuỗi thời gian</div>
+                                </div>
+                                <div class="canvas-container">
+                                    <canvas t-ref="chartTrend"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-5">
+                            <div class="sgt-chart-card">
+                                <div class="sgt-chart-header">
+                                    <div class="sgt-chart-title">Tỷ Trọng Đóng Góp Doanh Số</div>
+                                    <div class="sgt-chart-subtitle">Cơ cấu đóng góp của từng nhân sự vào tổng doanh thu</div>
+                                </div>
+                                <div class="canvas-container">
+                                    <canvas t-ref="chartContribution"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BẢNG XẾP HẠNG & TIẾN ĐỘ CHI TIẾT (Leaderboard) -->
+                <div class="sgt-leaderboard-card">
+                    <div class="sgt-table-header">
+                        <div class="sgt-table-title">Bảng Xếp Hạng Hiệu Suất &amp; Tiến Độ Chi Tiết</div>
+                        <div class="sgt-table-count">
+                            <t t-esc="state.leaderboard.length"/> nhân viên
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-sgt">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 50px;">Hạng</th>
+                                    <th>Nhân viên Sales</th>
+                                    <th>Đội nhóm</th>
+                                    <th class="text-end">Chỉ tiêu</th>
+                                    <th class="text-end">Thực đạt</th>
+                                    <th style="min-width: 140px;">Tiến độ</th>
+                                    <th class="text-center">Nhịp độ</th>
+                                    <th class="text-end">Cần chốt / ngày</th>
+                                    <th class="text-center">Phao cứu số</th>
+                                    <th class="text-center" style="width: 140px;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="state.leaderboard" t-as="row" t-key="row.id">
+                                    <tr>
+                                        <!-- Numeric Rank -->
+                                        <td class="text-center">
+                                            <span t-attf-class="rank-num {{ getRankClass(row.rank) }}">
+                                                #<t t-esc="row.rank"/>
+                                            </span>
+                                        </td>
+
+                                        <!-- User Name -->
+                                        <td>
+                                            <div class="user-name-cell" t-esc="row.user_name"/>
+                                            <small class="text-muted" t-esc="row.period"/>
+                                        </td>
+
+                                        <!-- Team -->
+                                        <td class="text-muted" t-esc="row.team_name"/>
+
+                                        <!-- Target -->
+                                        <td class="text-end fw-semibold" t-esc="formatCurrency(row.target_amount)"/>
+
+                                        <!-- Actual -->
+                                        <td class="text-end fw-bold" style="color: #C91D25;" t-esc="formatCurrency(row.actual_amount)"/>
+
+                                        <!-- Progress -->
+                                        <td>
+                                            <div class="d-flex justify-content-between mb-1" style="font-size: 0.78rem;">
+                                                <span class="fw-bold"><t t-esc="row.achievement_rate"/>%</span>
+                                                <span class="text-muted">Thiếu: <t t-esc="formatCurrency(row.remaining_amount)"/></span>
+                                            </div>
+                                            <div class="progress" style="height: 5px; background: #E5E7EB; border-radius: 3px;">
+                                                <div class="progress-bar" 
+                                                     t-attf-style="width: {{ Math.min(100, row.achievement_rate) }}%; background-color: {{ row.achievement_rate >= 100 ? '#16A34A' : '#C91D25' }}; border-radius: 3px;"/>
+                                            </div>
+                                        </td>
+
+                                        <!-- Pacing tag -->
+                                        <td class="text-center">
+                                            <span t-attf-class="pacing-tag tag-{{ row.pacing_status }}" t-esc="row.pacing_label"/>
+                                        </td>
+
+                                        <!-- Required Daily Amount -->
+                                        <td class="text-end">
+                                            <t t-if="row.required_daily_amount > 0">
+                                                <span class="fw-bold" style="color: #C91D25;"><t t-esc="formatCurrency(row.required_daily_amount)"/></span>
+                                                <small class="text-muted d-block">(<t t-esc="row.days_remaining"/> ngày)</small>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-success fw-semibold" style="font-size: 0.78rem;">Hoàn thành</span>
+                                            </t>
+                                        </td>
+
+                                        <!-- CRM Rescue -->
+                                        <td class="text-center">
+                                            <t t-if="row.rescue_lead_count > 0">
+                                                <button class="btn-table-sgt" 
+                                                        t-on-click="() => this.openRescueDeals(row.user_id, row.user_name)" 
+                                                        title="Xem các cơ hội mở trong CRM">
+                                                    <t t-esc="row.rescue_lead_count"/> deals
+                                                </button>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="text-muted" style="font-size: 0.76rem;">-</span>
+                                            </t>
+                                        </td>
+
+                                        <!-- Actions -->
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-1">
+                                                <button class="btn-table-sgt" 
+                                                        t-on-click="() => this.openKpiRecord(row.id)" 
+                                                        title="Xem chi tiết KPI">
+                                                    Chi tiết
+                                                </button>
+                                                <button t-if="state.isManager" 
+                                                        class="btn-table-sgt btn-table-danger" 
+                                                        t-on-click="() => this.sendReminder(row.id, row.user_name)" 
+                                                        title="Gửi tin nhắn đốc thúc trực tiếp">
+                                                    Đốc thúc
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

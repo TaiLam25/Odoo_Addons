@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hrm_cv_batch_import_wizard_form" model="ir.ui.view">
+        <field name="name">hrm.cv.batch.import.wizard.form</field>
+        <field name="model">hrm.cv.batch.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import nhanh nhiều CV / Employee">
+                <sheet>
+                    <div class="oe_title">
+                        <h2>Import nhanh nhiều CV sang HRM Employee</h2>
+                    </div>
+                    <p class="text-muted">
+                        Tải lên đồng thời nhiều tệp CV (PDF, PNG, JPG...). Hệ thống sẽ tự động tạo hồ sơ, quét thông tin qua AI và import vào HRM Employee kèm cơ chế phát hiện trùng lặp thông minh (trùng SĐT, trùng tên có/không dấu và email).
+                    </p>
+                    <group>
+                        <group string="Cấu hình xử lý">
+                            <field name="auto_scan"/>
+                            <field name="auto_import"/>
+                            <field name="duplicate_action" widget="radio" invisible="not auto_import"/>
+                        </group>
+                    </group>
+                    <separator string="Tệp CV cần tải lên"/>
+                    <field name="attachment_ids" widget="many2many_binary" string="Chọn các tệp CV"/>
+                </sheet>
+                <footer>
+                    <button name="action_start_batch_import" string="Bắt đầu Import" type="object" class="btn-primary"/>
+                    <button string="Hủy bỏ" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hrm_cv_batch_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import nhanh nhiều CV</field>
+        <field name="res_model">hrm.cv.batch.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

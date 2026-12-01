@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sgt_social_channel_user,sgt.social.channel.user,model_sgt_social_channel,base.group_user,1,1,1,1
+access_sgt_social_log_user,sgt.social.log.user,model_sgt_social_log,base.group_user,1,1,1,1

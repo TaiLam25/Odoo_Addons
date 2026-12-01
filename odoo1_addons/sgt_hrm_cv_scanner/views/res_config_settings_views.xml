@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sgt_hrm_cv_scanner_settings" model="ir.ui.view">
+        <field name="name">sgt.hrm.cv.scanner.settings.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="arch" type="xml">
+            <form string="CV Scanner Settings">
+                <sheet>
+                    <h1>SGT HRM CV Scanner</h1>
+                    <group>
+                        <group string="Gemini API &amp; Import Policy">
+                            <field name="cv_scanner_gemini_api_key" password="True" placeholder="KEY_1,KEY_2,..."/>
+                            <field name="cv_scanner_gemini_model"/>
+                            <field name="cv_scanner_thinking_budget"/>
+                            <field name="cv_scanner_overwrite_existing"/>
+                            <field name="cv_scanner_duplicate_action"/>
+                        </group>
+                        <group string="Field Schema">
+                            <field name="cv_scanner_scan_fields" placeholder="Leave empty for defaults + scalar x_* fields"/>
+                        </group>
+                    </group>
+                    <group string="System Prompt">
+                        <field name="cv_scanner_employee_scan_prompt" nolabel="1"/>
+                        <div class="text-muted">Placeholders: {{FIELD_SCHEMA}} and {{SOURCE_RULES}}. The values are stored in ir.config_parameter.</div>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="execute" string="Save" type="object" class="btn-primary"/>
+                    <button string="Discard" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sgt_hrm_cv_scanner_settings" model="ir.actions.act_window">
+        <field name="name">CV Scanner Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_sgt_hrm_cv_scanner_settings"/>
+        <field name="target">current</field>
+    </record>
+</odoo>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="criteria_uniform" model="sgt.meeting.criteria">
+            <field name="name">Đồng phục công ty SaigonTrade</field>
+            <field name="code">uniform</field>
+            <field name="sequence">10</field>
+            <field name="max_score">25.0</field>
+            <field name="description">Nhân sự phải mặc áo polo màu đỏ thương hiệu SaigonTrade, có viền trắng ở cổ áo và tay áo, logo SaigonTrade màu trắng thêu trên ngực trái. Không mặc áo tự do hoặc áo không cổ.</field>
+            <field name="ai_instruction">Phát hiện áo polo màu đỏ đồng phục có viền trắng ở cổ áo và logo SaigonTrade thêu trên ngực trái.</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="criteria_lanyard" model="sgt.meeting.criteria">
+            <field name="name">Thẻ đeo nhân sự SaigonTrade</field>
+            <field name="code">lanyard</field>
+            <field name="sequence">20</field>
+            <field name="max_score">25.0</field>
+            <field name="description">Đeo dây thẻ màu đỏ SaigonTrade và phôi thẻ nhân viên có in logo SGT hiển thị rõ ràng trước ngực trong tầm nhìn camera cuộc họp.</field>
+            <field name="ai_instruction">Phát hiện dây đeo thẻ màu đỏ quanh cổ và bao thẻ ID nhân viên hiển thị trước ngực.</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="criteria_logo" model="sgt.meeting.criteria">
+            <field name="name">Logo công ty SaigonTrade</field>
+            <field name="code">logo</field>
+            <field name="sequence">30</field>
+            <field name="max_score">25.0</field>
+            <field name="description">Logo thương hiệu SaigonTrade hiển thị rõ nét, không bị nhòe hoặc che khuất trên màn hình cuộc họp.</field>
+            <field name="ai_instruction">Nhận diện biểu tượng Logo SaigonTrade màu trắng hiển thị nổi bật trên màn hình cuộc gọi.</field>
+            <field name="active">True</field>
+        </record>
+
+        <record id="criteria_background" model="sgt.meeting.criteria">
+            <field name="name">Background công ty (Căn cứ định danh nhân sự SGT)</field>
+            <field name="code">background</field>
+            <field name="sequence">10</field>
+            <field name="max_score">25.0</field>
+            <field name="description">Yếu tố then chốt để hệ thống nhận biết đâu là nhân viên SaigonTrade cần chấm điểm trong cuộc họp đa bên (giữa khách hàng và nhân sự SGT). Bắt buộc sử dụng hình nền ảo (Virtual Background) nhận diện thương hiệu SaigonTrade tone đỏ với biểu tượng Landmark 81, Bitexco và logo SGT.</field>
+            <field name="ai_instruction">Quy tắc định danh nhân sự SGT: Quét toàn bộ khung hình cuộc họp, phát hiện người tham gia nào có sử dụng Virtual Background màu đỏ nhận diện thương hiệu SGT (có skyline Landmark 81, Bitexco và logo SGT). Xác định người này là nhân sự SaigonTrade để chấm điểm tác phong.</field>
+            <field name="active">True</field>
+        </record>
+    </data>
+</odoo>

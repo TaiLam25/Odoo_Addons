@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Action 0: Dashboard Sales KPI (OWL Client Action) -->
+    <record id="action_sgt_sales_kpi_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard KPI</field>
+        <field name="tag">sgt_sales_kpi.dashboard</field>
+        <field name="target">main</field>
+    </record>
+
+    <!-- Action 1: Quản lý KPI (Tất cả KPI) -->
+    <record id="action_sgt_sales_kpi_all" model="ir.actions.act_window">
+        <field name="name">Quản lý KPI Sales</field>
+        <field name="res_model">sgt.sales.kpi</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_sgt_sales_kpi_search"/>
+        <field name="context">{'search_default_current_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Thiết lập chỉ tiêu KPI Sales đầu tiên cho nhân viên!
+            </p>
+            <p>
+                Quản lý chỉ tiêu doanh số theo tháng, theo dõi tiến độ hoàn thành thực tế và dự báo doanh số cuối tháng.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action 2: KPI của tôi (My KPI) -->
+    <record id="action_sgt_sales_kpi_my" model="ir.actions.act_window">
+        <field name="name">KPI của tôi</field>
+        <field name="res_model">sgt.sales.kpi</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_sgt_sales_kpi_search"/>
+        <field name="domain">[('user_id', '=', uid)]</field>
+        <field name="context">{'search_default_current_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có chỉ tiêu KPI nào được giao cho bạn trong kỳ này!
+            </p>
+        </field>
+    </record>
+
+    <!-- Action 3: Cảnh báo KPI (Actionable Rescue Center & Alerts) -->
+    <record id="action_sgt_sales_kpi_alerts" model="ir.actions.act_window">
+        <field name="name">Cảnh báo KPI</field>
+        <field name="res_model">sgt.sales.kpi</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="view_id" ref="view_sgt_sales_kpi_alert_list"/>
+        <field name="search_view_id" ref="view_sgt_sales_kpi_search"/>
+        <field name="domain">[('is_alert', '=', True), ('state', '!=', 'cancel')]</field>
+        <field name="context">{'search_default_current_month': 1, 'search_default_pacing_need_rescue': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tuyệt vời! Không có KPI nào bị cảnh báo chậm tiến độ!
+            </p>
+            <p>
+                Tất cả nhân viên đang bám sát tiến độ kỳ vọng hoặc đã hoàn thành chỉ tiêu doanh số.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action 4: Phân tích KPI (KPI Analysis) -->
+    <record id="action_sgt_sales_kpi_analysis" model="ir.actions.act_window">
+        <field name="name">Phân tích KPI Sales</field>
+        <field name="res_model">sgt.sales.kpi</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="view_id" ref="view_sgt_sales_kpi_graph"/>
+        <field name="search_view_id" ref="view_sgt_sales_kpi_search"/>
+        <field name="context">{
+            'search_default_current_month': 1,
+            'search_default_group_user': 1,
+            'graph_mode': 'bar',
+            'graph_order': 'DESC',
+            'graph_stacked': False,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Báo cáo phân tích KPI Sales trực quan!
+            </p>
+            <p>
+                Theo dõi hiệu quả doanh số bằng biểu đồ cột (Bar), biểu đồ xu hướng (Line), biểu đồ tỷ trọng (Pie) và bảng ma trận đa chiều (Pivot).
+            </p>
+        </field>
+    </record>
+
+    <!-- ================= MENUS ================= -->
+
+    <!-- Menu Gốc: Sales KPI App -->
+    <menuitem id="menu_sgt_sales_kpi_root"
+              name="Sales KPI"
+              sequence="25"
+              web_icon="sgt_sales_kpi,static/description/icon.png"/>
+
+    <!-- Menu con 0: Dashboard -->
+    <menuitem id="menu_sgt_sales_kpi_dashboard"
+              name="Dashboard"
+              parent="menu_sgt_sales_kpi_root"
+              action="action_sgt_sales_kpi_dashboard"
+              sequence="5"/>
+
+    <!-- Menu con 1: Quản lý KPI -->
+    <menuitem id="menu_sgt_sales_kpi_all"
+              name="Quản lý KPI"
+              parent="menu_sgt_sales_kpi_root"
+              action="action_sgt_sales_kpi_all"
+              sequence="10"/>
+
+    <!-- Menu con 1.1: Thiết lập nhanh KPI -->
+    <menuitem id="menu_sgt_sales_kpi_batch_wizard"
+              name="Thiết lập nhanh KPI"
+              parent="menu_sgt_sales_kpi_root"
+              action="action_sgt_sales_kpi_batch_wizard"
+              sequence="15"/>
+
+    <!-- Menu con 2: KPI của tôi -->
+    <menuitem id="menu_sgt_sales_kpi_my"
+              name="KPI của tôi"
+              parent="menu_sgt_sales_kpi_root"
+              action="action_sgt_sales_kpi_my"
+              sequence="20"/>
+
+    <!-- Menu con 3: Cảnh báo KPI -->
+    <menuitem id="menu_sgt_sales_kpi_alerts"
+              name="Cảnh báo KPI"
+              parent="menu_sgt_sales_kpi_root"
+              action="action_sgt_sales_kpi_alerts"
+              sequence="30"/>
+
+    <!-- Menu con 4: Phân tích KPI -->
+    <menuitem id="menu_sgt_sales_kpi_analysis"
+              name="Phân tích KPI"
+              parent="menu_sgt_sales_kpi_root"
+              action="action_sgt_sales_kpi_analysis"
+              sequence="40"/>
+
+    <!-- Menu tích hợp trong ứng dụng Bán hàng (Sales App) -> Báo cáo (Reporting) -->
+    <menuitem id="menu_sgt_sales_kpi_in_sale"
+              name="Sales KPI theo tháng"
+              parent="sale.menu_sale_report"
+              action="action_sgt_sales_kpi_all"
+              sequence="50"/>
+
+    <!-- Hiển thị nút Update App Lists trong thanh menu Apps cho Administrator -->
+    <record id="base.menu_view_base_module_update" model="ir.ui.menu">
+        <field name="name">Update App Lists</field>
+        <field name="sequence">6</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_system')])]"/>
+    </record>
+</odoo>

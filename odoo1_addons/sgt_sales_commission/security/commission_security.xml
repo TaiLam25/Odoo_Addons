@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. Record Rule: Salesman chỉ xem hoa hồng của chính mình -->
+        <record id="rule_sgt_commission_salesman" model="ir.rule">
+            <field name="name">Hoa hồng: Nhân viên xem hoa hồng của mình</field>
+            <field name="model_id" ref="model_sgt_commission"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- 2. Record Rule: Quản lý Sales xem và duyệt hoa hồng toàn bộ đội ngũ -->
+        <record id="rule_sgt_commission_manager" model="ir.rule">
+            <field name="name">Hoa hồng: Quản lý Sales toàn quyền xem và duyệt</field>
+            <field name="model_id" ref="model_sgt_commission"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- 3. Record Rule: Kế toán xem và xác nhận chi trả hoa hồng -->
+        <record id="rule_sgt_commission_accountant" model="ir.rule">
+            <field name="name">Hoa hồng: Kế toán xem và xác nhận chi trả</field>
+            <field name="model_id" ref="model_sgt_commission"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('account.group_account_invoice')), (4, ref('account.group_account_user'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- 4. Record Rule: Quản trị viên (Admin) toàn quyền -->
+        <record id="rule_sgt_commission_admin" model="ir.rule">
+            <field name="name">Hoa hồng: Quản trị viên toàn quyền</field>
+            <field name="model_id" ref="model_sgt_commission"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+    </data>
+</odoo>

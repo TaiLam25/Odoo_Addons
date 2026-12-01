@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- FORM VIEW: Thêm trường Source Lead (Selection) vào trang thông tin chính của Deal / Lead -->
+    <record id="crm_lead_view_form_source_lead" model="ir.ui.view">
+        <field name="name">crm.lead.form.source.lead</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <!-- Đặt Source Lead vào trang thông tin chính của Opportunity, ngay dưới Tags -->
+            <xpath expr="//group[@invisible=&quot;type == 'lead'&quot;]//field[@name='tag_ids']" position="after">
+                <field name="source_lead" widget="selection" placeholder="Chọn nguồn Lead..."/>
+                <field name="source_detail" placeholder="Chi tiết nguồn (tùy chọn)..." invisible="not source_lead"/>
+            </xpath>
+            <!-- Đặt Source Lead vào trang thông tin chính của Lead (nếu là dạng Lead) -->
+            <xpath expr="//group[@name='lead_priority']//field[@name='tag_ids']" position="after">
+                <field name="source_lead" widget="selection" placeholder="Chọn nguồn Lead..."/>
+                <field name="source_detail" placeholder="Chi tiết nguồn (tùy chọn)..." invisible="not source_lead"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- KANBAN VIEW: Hiển thị badge Source Lead trên thẻ deal CRM -->
+    <record id="crm_lead_view_kanban_source_lead" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.source.lead</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="inside">
+                <field name="source_lead"/>
+                <field name="source_detail"/>
+            </xpath>
+            <xpath expr="//field[@name='tag_ids']" position="after">
+                <div t-if="record.source_lead and record.source_lead.value" class="o_kanban_source_lead mt-1">
+                    <span t-attf-class="badge rounded-pill {{ record.source_lead.raw_value === 'online' ? 'text-bg-primary' : (record.source_lead.raw_value === 'name_card' ? 'text-bg-info text-dark' : 'text-bg-secondary') }}"
+                          style="font-size: 11px; font-weight: 600; padding: 3px 8px;"
+                          t-attf-title="Nguồn: {{ record.source_lead.value }}{{ record.source_detail.value ? ' - ' + record.source_detail.value : '' }}">
+                        <i t-if="record.source_lead.raw_value === 'name_card'" class="fa fa-id-card-o me-1"/>
+                        <i t-if="record.source_lead.raw_value === 'online'" class="fa fa-globe me-1"/>
+                        <i t-if="record.source_lead.raw_value === 'offline'" class="fa fa-map-marker me-1"/>
+                        <t t-out="record.source_lead.value"/>
+                        <t t-if="record.source_detail.raw_value">: <t t-out="record.source_detail.value"/></t>
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW: Cho phép tìm kiếm và gom nhóm theo Source Lead -->
+    <record id="crm_lead_view_search_source_lead" model="ir.ui.view">
+        <field name="name">crm.lead.search.source.lead</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Nguồn: Name Card" name="filter_source_name_card" domain="[('source_lead', '=', 'name_card')]"/>
+                <filter string="Nguồn: Online" name="filter_source_online" domain="[('source_lead', '=', 'online')]"/>
+                <filter string="Nguồn: Offline" name="filter_source_offline" domain="[('source_lead', '=', 'offline')]"/>
+                <filter string="Nguồn (Source Lead)" name="groupby_source_lead" context="{'group_by': 'source_lead'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

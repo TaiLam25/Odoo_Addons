@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_stage_age" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.stage.age</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="55"/>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="Tuổi Deal &amp; Cảnh báo màu tồn đọng (Stage Age)" id="gearea_stage_age_settings">
+                    <setting id="gearea_stage_age_thresholds" string="Ngưỡng chuyển màu" help="Thiết lập số ngày deal nằm ở stage trước khi đổi sang màu Vàng (cảnh báo) hoặc Đỏ (quá hạn).">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="stage_age_yellow_days" class="col-lg-5 o_light_label" string="Ngưỡng Vàng (ngày)"/>
+                                <field name="stage_age_yellow_days" class="oe_inline"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="stage_age_red_days" class="col-lg-5 o_light_label" string="Ngưỡng Đỏ (ngày)"/>
+                                <field name="stage_age_red_days" class="oe_inline"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="stage_age_grace_minutes" class="col-lg-5 o_light_label" string="Ân hạn kéo nhầm (phút)"/>
+                                <field name="stage_age_grace_minutes" class="oe_inline"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="stage_age_unit" class="col-lg-5 o_light_label" string="Đơn vị tính tuổi"/>
+                                <field name="stage_age_unit" class="oe_inline"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

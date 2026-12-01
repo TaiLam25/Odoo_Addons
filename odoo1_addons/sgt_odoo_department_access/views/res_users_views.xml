@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_users_form_dept_access_inherit" model="ir.ui.view">
+        <field name="name">res.users.form.dept.access.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_apply_department_policy"
+                        type="object"
+                        string="Áp dụng Chính sách Phòng ban"
+                        class="btn btn-primary"
+                        icon="fa-shield"
+                        invisible="not department_policy_id"/>
+            </xpath>
+
+            <!-- 1. Đưa Nhóm quyền Hệ thống Odoo lên đầu tiên -->
+            <xpath expr="//page[@name='access_rights']/group[1]" position="before">
+                <separator string="1. Nhóm quyền Hệ thống Odoo (System Groups)"/>
+            </xpath>
+
+            <!-- 2, 3, 4, 5. Các mục phân quyền tiếp nối bên dưới -->
+            <xpath expr="//page[@name='access_rights']" position="inside">
+                <group>
+                    <group string="2. Thông tin Người dùng Mặc định">
+                        <field name="department_id" options="{'no_create': True}"/>
+                        <field name="job_id" options="{'no_create': True}"/>
+                        <field name="job_title" placeholder="VD: Chuyên viên Tuyển dụng, Nhân viên Sales..."/>
+                    </group>
+                    <group string="3. Áp dụng nhanh theo Chức vụ hoặc Chính sách">
+                        <field name="role_template_id" options="{'no_create': True}"/>
+                        <button name="action_apply_role_template"
+                                type="object"
+                                string="Áp dụng Mẫu Chức vụ"
+                                class="btn btn-secondary btn-sm"
+                                icon="fa-bolt"
+                                invisible="not role_template_id"/>
+                        <field name="department_policy_id" options="{'no_create': True}"/>
+                    </group>
+                </group>
+
+                <separator string="4. Phân quyền Chức năng (Modules / Apps)"/>
+                <div class="mb-2">
+                    <field name="allowed_feature_ids" widget="many2many_tags" options="{'color_field': 'color'}" placeholder="Chọn các Chức năng được phép truy cập (VD: CRM, HRM, Employees...)..."/>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <button name="action_select_all_tabs_for_allowed_features"
+                            type="object"
+                            string="Chọn tất cả Tab của các Chức năng đã chọn"
+                            class="btn btn-outline-primary btn-sm"
+                            icon="fa-check-square-o"
+                            invisible="not allowed_feature_ids"/>
+                    <button name="action_clear_all_tabs"
+                            type="object"
+                            string="Bỏ chọn tất cả Tab"
+                            class="btn btn-outline-danger btn-sm"
+                            icon="fa-times"
+                            invisible="not allowed_tab_ids"/>
+                </div>
+
+                <separator string="5. Chi tiết các Tab nhỏ được phép truy cập"/>
+                <field name="allowed_tab_ids" domain="[('feature_id', 'in', allowed_feature_ids)]">
+                    <list string="Tab nhỏ được phép" default_order="feature_id, sequence, name">
+                        <field name="feature_id"/>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="model_name"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_users_tree_dept_access_inherit" model="ir.ui.view">
+        <field name="name">res.users.tree.dept.access.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='login']" position="after">
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="show"/>
+                <field name="allowed_feature_ids" widget="many2many_tags" options="{'color_field': 'color'}" string="Module quyền" optional="show"/>
+                <field name="allowed_tab_count" string="Số Tab nhỏ" optional="show"/>
+                <field name="allowed_feature_count" string="Số Chức năng" optional="hide"/>
+                <field name="department_policy_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

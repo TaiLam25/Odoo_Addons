@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_crm_lead_source_report_user,crm.lead.source.report.user,model_crm_lead_source_report,base.group_user,1,0,0,0
+access_crm_lead_source_report_manager,crm.lead.source.report.manager,model_crm_lead_source_report,sales_team.group_sale_manager,1,1,1,1
+access_lead_source_dashboard_user,lead.source.dashboard.user,model_lead_source_dashboard,base.group_user,1,1,1,1
+access_lead_source_dashboard_manager,lead.source.dashboard.manager,model_lead_source_dashboard,sales_team.group_sale_manager,1,1,1,1

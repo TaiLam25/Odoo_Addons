@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ACTIONS -->
+    <record id="action_sgt_app_feature" model="ir.actions.act_window">
+        <field name="name">Quản lý Chức năng &amp; Tab hệ thống</field>
+        <field name="res_model">sgt.app.feature</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Bấm vào nút "Đồng bộ Chức năng &amp; Tab từ Hệ thống" để tự động quét toàn bộ menu và chức năng!
+            </p>
+        </field>
+    </record>
+
+    <record id="action_sgt_app_tab" model="ir.actions.act_window">
+        <field name="name">Danh sách Tab nhỏ</field>
+        <field name="res_model">sgt.app.tab</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'group_by': 'feature_id'}</field>
+    </record>
+
+    <record id="action_sgt_job_role_template" model="ir.actions.act_window">
+        <field name="name">Mẫu phân quyền theo Chức vụ</field>
+        <field name="res_model">sgt.job.role.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- MENUS -->
+    <menuitem id="menu_sgt_dept_access_root"
+              name="Phân quyền Phòng ban"
+              parent="base.menu_administration"
+              groups="sgt_odoo_department_access.group_department_access_manager"
+              sequence="45"/>
+
+    <menuitem id="menu_sgt_dept_access_users"
+              name="Phân quyền Người dùng (Users)"
+              parent="menu_sgt_dept_access_root"
+              action="base.action_res_users"
+              sequence="10"/>
+
+    <menuitem id="menu_sgt_app_features"
+              name="Quản lý Chức năng &amp; Tab"
+              parent="menu_sgt_dept_access_root"
+              action="action_sgt_app_feature"
+              sequence="20"/>
+
+    <menuitem id="menu_sgt_job_role_templates"
+              name="Mẫu quyền theo Chức vụ"
+              parent="menu_sgt_dept_access_root"
+              action="action_sgt_job_role_template"
+              sequence="30"/>
+
+    <menuitem id="menu_sgt_dept_access_policies"
+              name="Chính sách Phân quyền"
+              parent="menu_sgt_dept_access_root"
+              action="action_sgt_department_policy"
+              sequence="40"/>
+
+    <menuitem id="menu_sgt_dept_access_logs"
+              name="Nhật ký Phân quyền (Audit Logs)"
+              parent="menu_sgt_dept_access_root"
+              action="action_sgt_department_access_log"
+              sequence="50"/>
+
+    <menuitem id="menu_hr_dept_access_policies"
+              name="Chính sách Phân quyền"
+              parent="hr.menu_human_resources_configuration"
+              action="action_sgt_department_policy"
+              sequence="95"/>
+</odoo>

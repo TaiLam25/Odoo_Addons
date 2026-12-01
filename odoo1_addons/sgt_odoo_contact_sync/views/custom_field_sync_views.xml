@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List / Tree View -->
+    <record id="view_sgt_sync_custom_field_tree" model="ir.ui.view">
+        <field name="name">sgt.sync.custom.field.tree</field>
+        <field name="model">sgt.sync.custom.field</field>
+        <field name="arch" type="xml">
+            <list string="Danh sách Custom Fields Đồng bộ Odoo 1 → Odoo 2" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="field_description"/>
+                <field name="name"/>
+                <field name="remote_field_name"/>
+                <field name="ttype"/>
+                <field name="required"/>
+                <field name="state" widget="badge" decoration-success="state == 'ready'" decoration-danger="state == 'error'"/>
+                <field name="status_message"/>
+                <field name="active" widget="boolean_toggle"/>
+                <button
+                    name="action_provision_remote"
+                    type="object"
+                    string="Tạo lại trên Odoo 2"
+                    icon="fa-cloud-upload"
+                    class="btn-link"
+                    title="Kiểm tra và tạo trường này trên Odoo 2 nếu chưa có"
+                />
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_sgt_sync_custom_field_form" model="ir.ui.view">
+        <field name="name">sgt.sync.custom.field.form</field>
+        <field name="model">sgt.sync.custom.field</field>
+        <field name="arch" type="xml">
+            <form string="Cấu hình Custom Field Đồng bộ">
+                <header>
+                    <button
+                        name="action_provision_remote"
+                        type="object"
+                        string="Tạo Trường Trên Odoo 2"
+                        class="btn-primary"
+                        icon="fa-cloud-upload"
+                    />
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group string="Thông tin hiển thị">
+                            <field name="field_description"/>
+                            <field name="ttype"/>
+                            <field name="required"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="Tên kỹ thuật Model">
+                            <field name="name"/>
+                            <field name="remote_field_name"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+                    <group string="Trạng thái">
+                        <field name="status_message" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action Window for List -->
+    <record id="action_sgt_sync_custom_field" model="ir.actions.act_window">
+        <field name="name">Custom Fields Đồng Bộ Odoo 1 → Odoo 2</field>
+        <field name="res_model">sgt.sync.custom.field</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có Custom Field động nào được tạo!
+            </p>
+            <p>
+                Bấm vào nút <strong>"Tạo Custom Field Mới"</strong> trên menu để thêm trường mới vào cả Odoo 1 và Odoo 2.
+            </p>
+        </field>
+    </record>
+
+    <!-- Menu Items in CRM Configuration -->
+    <menuitem
+        id="menu_sgt_sync_custom_field_root"
+        name="Custom Fields Đồng Bộ (Odoo 1 → 2)"
+        parent="crm.crm_menu_config"
+        action="action_sgt_sync_custom_field"
+        sequence="55"
+    />
+
+    <menuitem
+        id="menu_sgt_create_custom_field_wizard"
+        name="➕ Thêm Custom Field Mới"
+        parent="crm.crm_menu_config"
+        action="action_sgt_create_custom_field_wizard"
+        sequence="56"
+    />
+
+</odoo>

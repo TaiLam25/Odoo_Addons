@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="funnel_bin_restore_perm" model="sgt.crm002.funnel">
+        <field name="name">Restore</field>
+        <field name="code">bin_restore</field>
+        <field name="group_key">bin_restore</field>
+        <field name="sequence">200</field>
+        <field name="filter_mode">tag</field>
+        <field name="is_main" eval="False"/>
+    </record>
+</odoo>

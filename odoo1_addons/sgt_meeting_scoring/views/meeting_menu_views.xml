@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- TOP LEVEL MENU: Chấm Điểm Cuộc Họp -->
+    <menuitem id="menu_sgt_meeting_scoring_root"
+              name="Chấm Điểm Cuộc Họp"
+              web_icon="sgt_meeting_scoring,static/description/icon.png"
+              sequence="35"/>
+
+    <!-- SUBMENU 1: Quản lý Phiếu Chấm Điểm -->
+    <menuitem id="menu_sgt_meeting_audit_main"
+              name="Đánh Giá Cuộc Họp"
+              parent="menu_sgt_meeting_scoring_root"
+              sequence="10"/>
+
+    <menuitem id="menu_sgt_meeting_audit"
+              name="Phiếu Chấm Điểm"
+              parent="menu_sgt_meeting_audit_main"
+              action="action_sgt_meeting_audit"
+              sequence="10"/>
+
+    <!-- SUBMENU 2: Cấu hình Tiêu chí -->
+    <menuitem id="menu_sgt_meeting_config_main"
+              name="Cấu Hình"
+              parent="menu_sgt_meeting_scoring_root"
+              sequence="50"/>
+
+    <menuitem id="menu_sgt_meeting_criteria"
+              name="Tiêu Chí Chấm Điểm"
+              parent="menu_sgt_meeting_config_main"
+              action="action_sgt_meeting_criteria"
+              sequence="10"/>
+
+    <!-- MENU LIÊN KẾT NHANH TỪ PHÂN HỆ CRM -->
+    <menuitem id="menu_crm_meeting_audit_link"
+              name="Chấm Điểm Cuộc Họp B2B"
+              parent="crm.crm_menu_report"
+              action="action_sgt_meeting_audit"
+              sequence="30"/>
+</odoo>

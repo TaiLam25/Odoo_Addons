@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Deactivate các lý do mặc định của Odoo -->
+    <record id="crm.lost_reason_1" model="crm.lost.reason">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="crm.lost_reason_2" model="crm.lost.reason">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="crm.lost_reason_3" model="crm.lost.reason">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- Nạp 2 lý do yêu cầu -->
+    <record id="lost_reason_du_du_lieu" model="crm.lost.reason">
+        <field name="name">Đủ dữ liệu</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="lost_reason_khong_du_du_lieu" model="crm.lost.reason">
+        <field name="name">Không đủ dữ liệu</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

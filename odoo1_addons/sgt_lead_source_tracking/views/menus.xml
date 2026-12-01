@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu chính Lead Source Tracking trực thuộc CRM App -->
+    <menuitem id="menu_lead_source_tracking_root"
+              name="Lead Source Tracking"
+              parent="crm.crm_menu_root"
+              sequence="18"/>
+
+    <!-- 1. Dashboard Nguồn Khách Hàng -->
+    <menuitem id="menu_lead_source_dashboard"
+              name="Dashboard Nguồn Khách Hàng"
+              parent="menu_lead_source_tracking_root"
+              action="action_lead_source_dashboard"
+              sequence="1"/>
+
+    <!-- 2. Báo cáo Nguồn & Chiến dịch (Pivot & Graph) -->
+    <menuitem id="menu_lead_source_report_pivot"
+              name="Báo cáo Nguồn &amp; Chiến dịch"
+              parent="menu_lead_source_tracking_root"
+              action="action_crm_lead_source_report"
+              sequence="2"/>
+
+    <!-- 3. Quản lý Chiến dịch, Chi phí, CAC & ROI -->
+    <menuitem id="menu_lead_source_campaigns"
+              name="Chiến dịch &amp; Chi phí (CAC/ROI)"
+              parent="menu_lead_source_tracking_root"
+              action="action_utm_campaign_source_tracking"
+              sequence="3"/>
+
+    <!-- 4. Danh sách Cơ hội nhóm theo Nguồn -->
+    <menuitem id="menu_lead_source_crm_leads"
+              name="Cơ hội CRM theo Nguồn"
+              parent="menu_lead_source_tracking_root"
+              action="action_crm_lead_by_source"
+              sequence="4"/>
+</odoo>

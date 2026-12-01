@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_inherit_sgt_quotation" model="ir.ui.view">
+        <field name="name">sale.order.form.inherit.sgt.quotation</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <!-- HEADER ACTION BUTTON -->
+            <xpath expr="//header" position="inside">
+                <button name="action_print_sgt_quotation"
+                        string="In Báo Giá SaigonTrade (PDF)"
+                        type="object"
+                        class="btn-primary"
+                        icon="fa-print"/>
+            </xpath>
+
+            <!-- NOTEBOOK PAGE -->
+            <xpath expr="//notebook" position="inside">
+                <page name="sgt_quotation_settings" string="Cấu Hình Mẫu Báo Giá SGT (PDF)">
+                    <group>
+                        <group string="Nhận Diện Thương Hiệu &amp; Phân Khúc">
+                            <field name="quotation_brand_style" widget="radio"/>
+                            <field name="customer_segment"/>
+                            <field name="quotation_validity_days"/>
+                            <field name="print_product_image"/>
+                            <field name="print_stamp_signature"/>
+                        </group>
+                        <group string="Tra Cứu Trực Tuyến &amp; QR Code">
+                            <field name="quotation_verification_url"/>
+                            <field name="quotation_qr_code" widget="image" class="oe_avatar" options="{'size': [110, 110]}"/>
+                            <field name="amount_total_words" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Thông Tin Ký Duyệt &amp; Đại Diện Bên Bán">
+                        <group>
+                            <field name="signatory_title"/>
+                        </group>
+                        <group>
+                            <field name="signatory_name"/>
+                        </group>
+                    </group>
+                    <group string="Điều Khoản Thương Mại In Trên Báo Giá">
+                        <field name="payment_terms_note" placeholder="Chi tiết điều khoản thanh toán..."/>
+                        <field name="delivery_terms_note" placeholder="Chi tiết thời gian &amp; điều kiện giao hàng..."/>
+                        <field name="warranty_terms_note" placeholder="Chính sách bảo hành sản phẩm..."/>
+                        <field name="company_bank_info" placeholder="Thông tin ngân hàng, số tài khoản nhận thanh toán..."/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

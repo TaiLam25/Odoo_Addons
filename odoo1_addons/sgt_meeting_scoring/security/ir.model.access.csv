@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sgt_meeting_criteria_user,sgt.meeting.criteria.user,model_sgt_meeting_criteria,base.group_user,1,0,0,0
+access_sgt_meeting_criteria_manager,sgt.meeting.criteria.manager,model_sgt_meeting_criteria,sales_team.group_sale_manager,1,1,1,1
+access_sgt_meeting_audit_user,sgt.meeting.audit.user,model_sgt_meeting_audit,base.group_user,1,1,1,0
+access_sgt_meeting_audit_manager,sgt.meeting.audit.manager,model_sgt_meeting_audit,sales_team.group_sale_manager,1,1,1,1
+access_sgt_meeting_audit_line_user,sgt.meeting.audit.line.user,model_sgt_meeting_audit_line,base.group_user,1,1,1,0
+access_sgt_meeting_audit_line_manager,sgt.meeting.audit.line.manager,model_sgt_meeting_audit_line,sales_team.group_sale_manager,1,1,1,1
+access_sgt_meeting_participant_user,sgt.meeting.participant.user,model_sgt_meeting_participant,base.group_user,1,1,1,0
+access_sgt_meeting_participant_manager,sgt.meeting.participant.manager,model_sgt_meeting_participant,sales_team.group_sale_manager,1,1,1,1

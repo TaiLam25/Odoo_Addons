@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="sgt_lead_source_tracking.LeadSourceDashboard">
+        <div class="o_lead_source_dashboard">
+            <!-- 1. HERO HEADER -->
+            <div class="dashboard-hero">
+                <div>
+                    <h2 class="hero-title">
+                        <i class="fa fa-crosshairs text-primary me-2"></i>THEO DÕI NGUỒN KHÁCH HÀNG
+                    </h2>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn btn-primary btn-sm" t-on-click="onOpenPivotReport" title="Mở Báo cáo Pivot đa chiều">
+                        <i class="fa fa-table me-1"></i>Báo cáo Pivot
+                    </button>
+                    <button class="btn btn-outline-primary btn-sm" t-on-click="onOpenCampaigns" title="Quản lý Chiến dịch &amp; Chi phí">
+                        <i class="fa fa-bullhorn me-1"></i>Quản lý Chiến dịch
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2. BỘ LỌC DỮ LIỆU (FILTERS) -->
+            <div class="filter-card">
+                <div class="filter-row">
+                    <!-- Khoảng thời gian nhanh (Preset) -->
+                    <div class="filter-group">
+                        <label>Khoảng thời gian:</label>
+                        <select class="form-select form-select-sm" t-model="state.filters.date_preset" t-on-change="onPresetChange">
+                            <option value="today">Hôm nay</option>
+                            <option value="this_week">Tuần này</option>
+                            <option value="this_month">Tháng này</option>
+                            <option value="last_month">Tháng trước</option>
+                            <option value="this_quarter">Quý này</option>
+                            <option value="this_year">Năm nay</option>
+                            <option value="all">Toàn bộ thời gian</option>
+                            <option value="custom">Tùy chọn ngày...</option>
+                        </select>
+                    </div>
+
+                    <!-- Từ ngày (hiển thị khi custom) -->
+                    <t t-if="state.filters.date_preset === 'custom'">
+                        <div class="filter-group">
+                            <label>Từ ngày:</label>
+                            <input type="date" class="form-control form-control-sm" t-model="state.filters.date_from"/>
+                        </div>
+                        <div class="filter-group">
+                            <label>Đến ngày:</label>
+                            <input type="date" class="form-control form-control-sm" t-model="state.filters.date_to"/>
+                        </div>
+                    </t>
+
+                    <!-- Lọc theo Salesperson -->
+                    <div class="filter-group" t-if="state.filterOptions.is_manager">
+                        <label>Nhân viên kinh doanh:</label>
+                        <select class="form-select form-select-sm" t-model="state.filters.user_id" t-on-change="onFilterChange">
+                            <option value="">-- Tất cả nhân viên --</option>
+                            <t t-foreach="state.filterOptions.salespeople" t-as="user" t-key="user.id">
+                                <option t-att-value="user.id"><t t-esc="user.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Lọc theo Nguồn (Source) -->
+                    <div class="filter-group">
+                        <label>Nguồn (Source):</label>
+                        <select class="form-select form-select-sm" t-model="state.filters.source_id" t-on-change="onFilterChange">
+                            <option value="">-- Tất cả nguồn --</option>
+                            <t t-foreach="state.filterOptions.sources" t-as="src" t-key="src.id">
+                                <option t-att-value="src.id"><t t-esc="src.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Lọc theo Chiến dịch (Campaign) -->
+                    <div class="filter-group">
+                        <label>Chiến dịch (Campaign):</label>
+                        <select class="form-select form-select-sm" t-model="state.filters.campaign_id" t-on-change="onFilterChange">
+                            <option value="">-- Tất cả chiến dịch --</option>
+                            <t t-foreach="state.filterOptions.campaigns" t-as="camp" t-key="camp.id">
+                                <option t-att-value="camp.id"><t t-esc="camp.name"/></option>
+                            </t>
+                        </select>
+                    </div>
+
+                    <!-- Nút áp dụng & Đặt lại -->
+                    <div class="filter-group d-flex flex-row gap-2">
+                        <button class="btn btn-primary btn-sm" t-on-click="onFilterChange">
+                            <i class="fa fa-filter me-1"></i>Lọc
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" t-on-click="onResetFilters">
+                            <i class="fa fa-undo me-1"></i>Đặt lại
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOADING SPINNER -->
+            <t t-if="state.isLoading">
+                <div class="dashboard-loading">
+                    <i class="fa fa-spinner fa-spin fa-3x text-primary"></i>
+                    <span>Đang tải dữ liệu thực tế từ CRM...</span>
+                </div>
+            </t>
+
+            <!-- NỘI DUNG CHÍNH -->
+            <t t-else="">
+                <!-- 3. KPI CARDS GRID -->
+                <div class="kpi-grid">
+                    <!-- 1. Total Leads -->
+                    <div class="kpi-card kpi-info">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Tổng số Leads</span>
+                            <i class="fa fa-users kpi-icon text-info"></i>
+                        </div>
+                        <h3 class="kpi-value"><t t-esc="state.kpis.total_leads"/></h3>
+                    </div>
+
+                    <!-- 2. Won Deals -->
+                    <div class="kpi-card kpi-success">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Deal Thành Công</span>
+                            <i class="fa fa-trophy kpi-icon text-success"></i>
+                        </div>
+                        <h3 class="kpi-value"><t t-esc="state.kpis.won_deals"/></h3>
+                    </div>
+
+                    <!-- 3. Conversion Rate -->
+                    <div class="kpi-card kpi-warning">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Tỷ lệ Chuyển đổi</span>
+                            <i class="fa fa-percent kpi-icon text-warning"></i>
+                        </div>
+                        <h3 class="kpi-value"><t t-esc="state.kpis.conversion_rate"/>%</h3>
+                    </div>
+
+                    <!-- 4. Total Won Revenue -->
+                    <div class="kpi-card kpi-primary">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Doanh Thu Won</span>
+                            <i class="fa fa-money kpi-icon text-primary"></i>
+                        </div>
+                        <h3 class="kpi-value"><t t-esc="formatCurrency(state.kpis.total_revenue)"/></h3>
+                    </div>
+
+                    <!-- 5. Total Campaign Cost -->
+                    <div class="kpi-card kpi-cost">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Chi Phí Chiến Dịch</span>
+                            <i class="fa fa-credit-card kpi-icon text-purple"></i>
+                        </div>
+                        <h3 class="kpi-value"><t t-esc="formatCurrency(state.kpis.total_cost)"/></h3>
+                    </div>
+
+                    <!-- 6. CAC -->
+                    <div class="kpi-card kpi-roi">
+                        <div class="kpi-header">
+                            <span class="kpi-title">CAC</span>
+                            <i class="fa fa-user-plus kpi-icon text-teal"></i>
+                        </div>
+                        <h3 class="kpi-value"><t t-esc="formatCurrency(state.kpis.overall_cac)"/></h3>
+                    </div>
+
+                    <!-- 7. ROI -->
+                    <div class="kpi-card kpi-success">
+                        <div class="kpi-header">
+                            <span class="kpi-title">ROI</span>
+                            <i class="fa fa-line-chart kpi-icon text-success"></i>
+                        </div>
+                        <h3 class="kpi-value"><t t-esc="state.kpis.overall_roi"/>%</h3>
+                    </div>
+                </div>
+
+                <!-- 4. BIỂU ĐỒ TRỰC QUAN (CHARTS GRID) -->
+                <div class="charts-grid">
+                    <!-- Chart 1: So sánh Leads & Won theo Nguồn -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4 class="chart-title"><i class="fa fa-bar-chart text-primary me-2"></i>Số lượng Leads &amp; Deal Won theo Nguồn</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas t-ref="chartLeadsWon"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Tỷ trọng Leads theo Nguồn -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4 class="chart-title"><i class="fa fa-pie-chart text-info me-2"></i>Cơ cấu Tỷ trọng Leads theo Nguồn</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas t-ref="chartShare"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Doanh thu theo Nguồn -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4 class="chart-title"><i class="fa fa-usd text-success me-2"></i>Doanh thu Won theo Nguồn Khách hàng</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas t-ref="chartRevenue"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 4: Tỷ lệ Chuyển đổi theo Nguồn -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h4 class="chart-title"><i class="fa fa-percent text-warning me-2"></i>Tỷ lệ Chuyển đổi (%) theo Nguồn</h4>
+                        </div>
+                        <div class="chart-body">
+                            <canvas t-ref="chartConvRate"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. BẢNG CHI TIẾT HIỆU QUẢ NGUỒN KHÁCH HÀNG -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h4 class="table-title">
+                            <i class="fa fa-list-alt text-primary me-2"></i>Bảng Tổng Hợp Hiệu Quả Theo Từng Nguồn Khách Hàng
+                        </h4>
+                        <span class="badge bg-light text-secondary border">Dữ liệu thực tế</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Nguồn Khách Hàng</th>
+                                    <th class="text-end">Số Leads</th>
+                                    <th class="text-end">Deal Won</th>
+                                    <th class="text-end">Tỷ Lệ Chuyển Đổi</th>
+                                    <th class="text-end">Doanh Thu Won</th>
+                                    <th class="text-end">Chi Phí (Cost)</th>
+                                    <th class="text-end">CAC</th>
+                                    <th class="text-end">ROI</th>
+                                    <th class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="state.sources_breakdown" t-as="src" t-key="src.source_id">
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-secondary-subtle text-secondary-emphasis me-2">
+                                                <i class="fa fa-tag me-1"></i><t t-esc="src.source_name"/>
+                                            </span>
+                                        </td>
+                                        <td class="text-end fw-semibold"><t t-esc="src.leads"/></td>
+                                        <td class="text-end text-success fw-semibold"><t t-esc="src.won"/></td>
+                                        <td class="text-end">
+                                            <span t-attf-class="badge #{src.conversion_rate &gt;= 20 ? 'bg-success' : (src.conversion_rate &gt;= 10 ? 'bg-warning' : 'bg-secondary')}">
+                                                <t t-esc="src.conversion_rate"/>%
+                                            </span>
+                                        </td>
+                                        <td class="text-end fw-bold text-primary"><t t-esc="formatCurrency(src.revenue)"/></td>
+                                        <td class="text-end"><t t-esc="formatCurrency(src.cost)"/></td>
+                                        <td class="text-end text-muted"><t t-esc="formatCurrency(src.cac)"/></td>
+                                        <td class="text-end">
+                                            <span t-attf-class="badge #{src.roi &gt; 0 ? 'bg-success' : (src.roi &lt; 0 ? 'bg-danger' : 'bg-light text-dark border')}">
+                                                <t t-esc="src.roi"/>%
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-xs btn-outline-secondary"
+                                                    t-on-click="() => this.onViewSourceLeads(src.source_id)"
+                                                    title="Xem danh sách Leads của nguồn này">
+                                                <i class="fa fa-external-link"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 6. BẢNG CHI TIẾT HIỆU QUẢ CHIẾN DỊCH (CAMPAIGNS CAC / ROI) -->
+                <div class="table-card" t-if="state.campaigns_breakdown.length > 0">
+                    <div class="table-header">
+                        <h4 class="table-title">
+                            <i class="fa fa-bullhorn text-primary me-2"></i>Đo Lường Hiệu Quả Chiến Dịch (Campaign CAC &amp; ROI)
+                        </h4>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Chiến Dịch (Campaign)</th>
+                                    <th class="text-end">Chi Phí Đã Nhập</th>
+                                    <th class="text-end">Số Leads</th>
+                                    <th class="text-end">Deal Won</th>
+                                    <th class="text-end">Tỷ Lệ Chuyển Đổi</th>
+                                    <th class="text-end">Doanh Thu Won</th>
+                                    <th class="text-end">CAC</th>
+                                    <th class="text-end">ROI</th>
+                                    <th class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="state.campaigns_breakdown" t-as="camp" t-key="camp.campaign_id">
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            <i class="fa fa-flag text-muted me-1"></i><t t-esc="camp.campaign_name"/>
+                                        </td>
+                                        <td class="text-end fw-semibold text-purple"><t t-esc="formatCurrency(camp.cost)"/></td>
+                                        <td class="text-end"><t t-esc="camp.leads"/></td>
+                                        <td class="text-end text-success"><t t-esc="camp.won"/></td>
+                                        <td class="text-end"><t t-esc="camp.conversion_rate"/>%</td>
+                                        <td class="text-end fw-bold text-primary"><t t-esc="formatCurrency(camp.revenue)"/></td>
+                                        <td class="text-end"><t t-esc="formatCurrency(camp.cac)"/></td>
+                                        <td class="text-end">
+                                            <span t-attf-class="badge #{camp.roi &gt; 0 ? 'bg-success' : (camp.roi &lt; 0 ? 'bg-danger' : 'bg-light text-dark border')}">
+                                                <t t-esc="camp.roi"/>%
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <button class="btn btn-xs btn-outline-primary"
+                                                    t-on-click="() => this.onViewCampaign(camp.campaign_id)"
+                                                    title="Mở chiến dịch để cập nhật chi phí">
+                                                <i class="fa fa-pencil"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

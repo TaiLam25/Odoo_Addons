@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_crm_lead_form_contact_sync" model="ir.ui.view">
+        <field name="name">crm.lead.form.contact.sync</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Buttons & Status in Header -->
+            <xpath expr="//header" position="inside">
+                <button
+                    name="action_sync_contact_odoo12"
+                    type="object"
+                    string="Tạo Contact Odoo1 &amp; Odoo2"
+                    class="btn-primary"
+                    icon="fa-users"
+                />
+                <button
+                    name="action_retry_sync_contact"
+                    type="object"
+                    string="Retry Sync"
+                    class="btn-secondary"
+                    icon="fa-refresh"
+                    invisible="sync_status == 'success'"
+                />
+                <field name="sync_status" widget="statusbar" statusbar_visible="not_synced,pending,success,failed"/>
+            </xpath>
+
+            <!-- Sync Info & Task 7 Custom Fields in Notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Odoo Contact Sync (Task 6 &amp; 7)">
+                    <group string="Sync Information (Task 6)">
+                        <group>
+                            <field name="odoo1_partner_id"/>
+                            <field name="odoo2_partner_id"/>
+                        </group>
+                        <group>
+                            <field name="sync_date"/>
+                            <field name="sync_message"/>
+                        </group>
+                    </group>
+
+                    <div class="mb-3">
+                        <button
+                            name="%(sgt_odoo_contact_sync.action_sgt_create_custom_field_wizard)d"
+                            type="action"
+                            string="➕ Tự tạo Custom Field Mới (Odoo 1 &amp; Odoo 2)"
+                            class="btn btn-outline-primary"
+                            icon="fa-plus-circle"
+                        />
+                    </div>
+
+                    <group string="Custom Fields Mapping Odoo1 → Odoo2 (Task 7)">
+                        <group string="Personal &amp; Contact">
+                            <field name="x_firstname"/>
+                            <field name="x_lastname"/>
+                            <field name="x_mobilephone"/>
+                            <field name="x_jobtitle"/>
+                            <field name="x_salutation"/>
+                            <field name="x_website"/>
+                        </group>
+                        <group string="Organization &amp; Location">
+                            <field name="x_country"/>
+                            <field name="x_getfly_id"/>
+                            <field name="x_product_category"/>
+                            <field name="x_fb_industry"/>
+                            <field name="x_type_contact"/>
+                            <field name="BD"/>
+                        </group>
+                        <group string="Social &amp; Communication">
+                            <field name="x_url_zalo_group"/>
+                            <field name="x_url_whatsapp_group"/>
+                            <field name="x_url_fb_profile"/>
+                            <field name="x_email_report"/>
+                        </group>
+                        <group string="Event &amp; Details">
+                            <field name="x_event"/>
+                            <field name="x_event_location"/>
+                            <field name="x_notes"/>
+                            <field name="x_product_details"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Task 6 Advanced: Automated Scheduled Action (Cron) to Retry Failed Contacts -->
+    <record id="ir_cron_retry_failed_contact_sync" model="ir.cron">
+        <field name="name">SGT Contact Sync: Retry Failed Contacts</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_retry_failed_contact_sync()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active">True</field>
+    </record>
+
+</odoo>

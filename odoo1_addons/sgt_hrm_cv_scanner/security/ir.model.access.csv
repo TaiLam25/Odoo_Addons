@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hrm_cv_scan_admin,hrm.cv.scan.admin,model_hrm_cv_scan,base.group_system,1,1,1,1
+access_hrm_cv_scan_user,hrm.cv.scan.user,model_hrm_cv_scan,base.group_user,1,1,1,1
+access_hrm_cv_scan_document_admin,hrm.cv.scan.document.admin,model_hrm_cv_scan_document,base.group_system,1,1,1,1
+access_hrm_cv_scan_document_user,hrm.cv.scan.document.user,model_hrm_cv_scan_document,base.group_user,1,1,1,1
+access_hrm_cv_batch_import_wizard_admin,hrm.cv.batch.import.wizard.admin,model_hrm_cv_batch_import_wizard,base.group_system,1,1,1,1
+access_hrm_cv_batch_import_wizard_user,hrm.cv.batch.import.wizard.user,model_hrm_cv_batch_import_wizard,base.group_user,1,1,1,1

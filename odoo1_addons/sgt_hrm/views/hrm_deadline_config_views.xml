@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View for Deadline Config -->
+    <record id="view_hrm_deadline_config_form" model="ir.ui.view">
+        <field name="name">hrm.deadline.config.form</field>
+        <field name="model">hrm.deadline.config</field>
+        <field name="arch" type="xml">
+            <form string="Deadline Settings">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>Deadline Color Settings</h1>
+                        <p style="color: #64748b; font-size: 0.95em;">
+                            Configure how many days before each color warning is triggered on Kanban cards.
+                        </p>
+                    </div>
+                    <group string="Thresholds">
+                        <group>
+                            <field name="warn_days" string="Warning after (days)"/>
+                            <field name="danger_days" string="Danger after (days)"/>
+                        </group>
+                    </group>
+                    <group string="Colors">
+                        <group>
+                            <field name="color_ok" string="OK Color" widget="color"
+                                   help="Used when candidate is within warning threshold"/>
+                            <field name="color_warn" string="Warning Color" widget="color"
+                                   help="Used when past warning threshold"/>
+                            <field name="color_danger" string="Danger Color" widget="color"
+                                   help="Used when past danger threshold"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View for Deadline Config -->
+    <record id="view_hrm_deadline_config_list" model="ir.ui.view">
+        <field name="name">hrm.deadline.config.list</field>
+        <field name="model">hrm.deadline.config</field>
+        <field name="arch" type="xml">
+            <list string="Deadline Configurations">
+                <field name="name"/>
+                <field name="warn_days" string="Warn (days)"/>
+                <field name="danger_days" string="Danger (days)"/>
+                <field name="color_ok" string="OK Color"/>
+                <field name="color_warn" string="Warn Color"/>
+                <field name="color_danger" string="Danger Color"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Window Action -->
+    <record id="action_hrm_deadline_config" model="ir.actions.act_window">
+        <field name="name">Deadline Settings</field>
+        <field name="res_model">hrm.deadline.config</field>
+        <field name="view_mode">form</field>
+        <field name="res_id" ref="hrm_deadline_config_default"/>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

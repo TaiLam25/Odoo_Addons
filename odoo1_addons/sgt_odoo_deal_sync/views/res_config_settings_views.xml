@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sgt.deal.sync</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="50"/>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="Odoo2 Deal Synchronization" id="sgt_odoo2_deal_sync_settings">
+                    <setting id="sgt_odoo2_connection_setting" string="Odoo2 Connection" help="Cấu hình thông tin kết nối sang Odoo2 qua XML-RPC">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="sgt_odoo2_url" class="col-lg-3 o_light_label" string="Odoo2 URL"/>
+                                <field name="sgt_odoo2_url" placeholder="http://host.docker.internal:8071"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="sgt_odoo2_db" class="col-lg-3 o_light_label" string="Database"/>
+                                <field name="sgt_odoo2_db" placeholder="sgt_odoo_02"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="sgt_odoo2_username" class="col-lg-3 o_light_label" string="Username"/>
+                                <field name="sgt_odoo2_username" placeholder="user@example.com"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="sgt_odoo2_password" class="col-lg-3 o_light_label" string="Password"/>
+                                <field name="sgt_odoo2_password" password="True"/>
+                            </div>
+                            <div class="mt16">
+                                <button name="action_test_odoo2_connection" type="object" string="Test Connection" class="btn-primary" icon="fa-television"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting id="sgt_odoo2_sync_options_setting" string="Tùy chọn đồng bộ" help="Tự động đồng bộ và tự động retry">
+                        <div class="content-group">
+                            <div class="row">
+                                <field name="sgt_auto_sync" class="oe_inline"/>
+                                <label for="sgt_auto_sync" class="oe_inline ms-2"/>
+                            </div>
+                            <div class="row mt8">
+                                <field name="sgt_retry_enabled" class="oe_inline"/>
+                                <label for="sgt_retry_enabled" class="oe_inline ms-2"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_deal_sync_config_settings" model="ir.actions.act_window">
+        <field name="name">Deal Sync Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'crm', 'bin_size': False}</field>
+    </record>
+
+    <menuitem
+        id="menu_deal_sync_config_settings"
+        name="Deal Sync Settings"
+        parent="crm.crm_menu_config"
+        action="action_deal_sync_config_settings"
+        sequence="5"
+    />
+
+</odoo>

@@ -1,0 +1,85 @@
+/* SGT CRM Lost Reason: Tô đậm khi chọn Đủ dữ liệu / Không đủ dữ liệu */
+
+/* Kiểu dáng chung cho các nút badge lý do Lost */
+.o_lost_reason_bold_selection .o_selection_badge,
+div[name="lost_reason_id"] .o_selection_badge,
+.o_field_widget[name="lost_reason_id"] .o_selection_badge {
+    font-size: 14px !important;
+    padding: 8px 22px !important;
+    border-radius: 8px !important;
+    border: 1.5px solid #d1d5db !important;
+    background-color: #f8fafc !important;
+    color: #475569 !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    user-select: none !important;
+}
+
+/* Hiệu ứng rê chuột */
+.o_lost_reason_bold_selection .o_selection_badge:hover,
+div[name="lost_reason_id"] .o_selection_badge:hover,
+.o_field_widget[name="lost_reason_id"] .o_selection_badge:hover {
+    background-color: #f1f5f9 !important;
+    border-color: #6257D9 !important;
+    color: #1e293b !important;
+    transform: translateY(-1px);
+}
+
+/* NÚT ĐƯỢC CHỌN (ĐỦ DỮ LIỆU HOẶC KHÔNG ĐỦ DỮ LIỆU): TÔ ĐẬM RÕ NÉT */
+.o_lost_reason_bold_selection .o_selection_badge.active,
+div[name="lost_reason_id"] .o_selection_badge.active,
+.o_field_widget[name="lost_reason_id"] .o_selection_badge.active {
+    font-weight: 800 !important;
+    background-color: #6257D9 !important;
+    border: 2px solid #483bc4 !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(98, 87, 217, 0.45) !important;
+    transform: scale(1.03) translateY(-1px) !important;
+}
+
+/* Hỗ trợ trường hợp nếu view đổi sang dạng radio */
+div[name="lost_reason_id"] .form-check-input:checked + label,
+div[name="lost_reason_id"] input:checked + label,
+.o_lost_reason_bold_selection .form-check-input:checked + label {
+    font-weight: 800 !important;
+    color: #6257D9 !important;
+}
+
+/* FIX: Hiển thị và cho phép nhập giá trị Amount (Expected Revenue / Monetary Field) */
+.o_field_monetary span.o_input.position-absolute,
+.o_field_widget.o_field_monetary span.o_input.position-absolute {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    pointer-events: none !important;
+}
+
+.o_field_monetary div.position-relative,
+.o_field_widget.o_field_monetary div.position-relative {
+    background-color: var(--saas-surface, #ffffff) !important;
+    border: 1px solid var(--saas-border, #e4e7f0) !important;
+    border-radius: 6px !important;
+    padding: 2px 8px !important;
+    display: inline-flex !important;
+    align-items: baseline !important;
+}
+
+.o_field_monetary div.position-relative:focus-within,
+.o_field_widget.o_field_monetary div.position-relative:focus-within {
+    border-color: var(--saas-primary, #6257d9) !important;
+    box-shadow: 0 0 0 2px rgba(98, 87, 217, 0.15) !important;
+}
+
+.o_field_monetary input.o_input,
+.o_field_widget.o_field_monetary input.o_input {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 2px 4px !important;
+    color: var(--saas-text-primary, #202238) !important;
+    outline: none !important;
+    min-width: 60px !important;
+}
+

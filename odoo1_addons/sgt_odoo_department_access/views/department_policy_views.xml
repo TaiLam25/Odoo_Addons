@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sgt_department_policy_list" model="ir.ui.view">
+        <field name="name">sgt.department.policy.list</field>
+        <field name="model">sgt.department.policy</field>
+        <field name="arch" type="xml">
+            <list string="Chính sách Phân quyền Phòng ban" decoration-muted="not active">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="department_type" widget="badge"/>
+                <field name="role_type" widget="badge"/>
+                <field name="department_id"/>
+                <field name="user_count" string="Số Người dùng"/>
+                <field name="active" widget="boolean_toggle"/>
+                <button name="action_apply_to_policy_users" string="Áp dụng ngay" type="object" class="btn btn-sm btn-outline-primary" icon="fa-refresh" confirm="Bạn có chắc chắn muốn áp dụng chính sách này cho toàn bộ người dùng liên kết?"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_sgt_department_policy_form" model="ir.ui.view">
+        <field name="name">sgt.department.policy.form</field>
+        <field name="model">sgt.department.policy</field>
+        <field name="arch" type="xml">
+            <form string="Chính sách Phân quyền Phòng ban">
+                <header>
+                    <button name="action_apply_to_policy_users"
+                            string="Áp dụng cho tất cả Người dùng"
+                            type="object"
+                            class="btn btn-primary"
+                            icon="fa-refresh"
+                            confirm="Bạn có chắc chắn muốn cập nhật phân quyền cho tất cả người dùng thuộc chính sách này?"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_policy_users"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-users">
+                            <field name="user_count" widget="statinfo" string="Người dùng"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" string="Tên chính sách phân quyền"/>
+                        <h1>
+                            <field name="name" placeholder="Ví dụ: Nhân sự - Chuyên viên HR"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Phòng ban &amp; Cấp bậc">
+                            <field name="code" placeholder="POL_HR_STAFF"/>
+                            <field name="department_type"/>
+                            <field name="role_type"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group string="Trạng thái">
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Nhóm quyền được CẤP" name="grant_groups">
+                            <field name="grant_group_ids">
+                                <list string="Nhóm quyền">
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Nhóm quyền bị THU HỒI" name="revoke_groups">
+                            <field name="revoke_group_ids">
+                                <list string="Nhóm quyền">
+                                    <field name="name"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Người dùng đang áp dụng" name="users">
+                            <field name="user_ids" readonly="1">
+                                <list string="Người dùng">
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="department_id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mô tả phạm vi" name="description">
+                            <field name="description" placeholder="Ghi chú chi tiết về mục đích và phạm vi của chính sách này..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sgt_department_policy" model="ir.actions.act_window">
+        <field name="name">Chính sách Phân quyền Phòng ban</field>
+        <field name="res_model">sgt.department.policy</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo chính sách phân quyền đầu tiên cho Phòng ban của bạn!
+            </p>
+        </field>
+    </record>
+</odoo>

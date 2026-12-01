@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Quy tắc đa công ty (Multi-Company Global Rule) -->
+        <record id="sgt_sales_kpi_comp_rule" model="ir.rule">
+            <field name="name">Sales KPI Multi-Company</field>
+            <field name="model_id" ref="model_sgt_sales_kpi"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        </record>
+
+        <!-- Nhân viên Sales (Chỉ xem KPI của chính mình) -->
+        <record id="sgt_sales_kpi_personal_rule" model="ir.rule">
+            <field name="name">Sales KPI Personal</field>
+            <field name="model_id" ref="model_sgt_sales_kpi"/>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+        </record>
+
+        <!-- Người dùng Sales xem tất cả tài liệu (Vẫn chỉ xem KPI của chính mình) -->
+        <record id="sgt_sales_kpi_all_leads_rule" model="ir.rule">
+            <field name="name">Sales KPI All Leads</field>
+            <field name="model_id" ref="model_sgt_sales_kpi"/>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+        </record>
+
+        <!-- Quản lý Sales (Toàn quyền quản lý KPI) -->
+        <record id="sgt_sales_kpi_manager_rule" model="ir.rule">
+            <field name="name">Sales KPI Manager</field>
+            <field name="model_id" ref="model_sgt_sales_kpi"/>
+            <field name="groups" eval="[(4, ref('sales_team.group_sale_manager'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_crm_bin_lead_form" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.lead.form</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority" eval="98"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header//field[@name='stage_id']" position="after">
+                <field name="sgt_in_trash" invisible="1"/>
+                <button name="action_open_restore_confirm_wizard" type="object"
+                        string="Restore Deal"
+                        class="btn btn-secondary sgt-bin-plain-btn"
+                        invisible="not sgt_in_trash"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_bin_list_header" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.list.header</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="priority" eval="98"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_open_restore_confirm_wizard" type="object"
+                            string="Restore Deals"
+                            class="btn btn-primary sgt-bin-plain-btn"
+                            invisible="not context.get('sgt_in_bin')"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_bin_intake_list_header" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.intake.list.header</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="sgt_crm_campaign.view_crm002_intake_list"/>
+        <field name="priority" eval="98"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_open_restore_confirm_wizard" type="object"
+                            string="Restore Deals"
+                            class="btn btn-primary sgt-bin-plain-btn"
+                            invisible="not context.get('sgt_in_bin')"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_bin_sale_list_header" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.sale.list.header</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="sgt_crm_campaign.view_crm002_sale_list"/>
+        <field name="priority" eval="98"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="action_open_restore_confirm_wizard" type="object"
+                            string="Restore Deals"
+                            class="btn btn-primary sgt-bin-plain-btn"
+                            invisible="not context.get('sgt_in_bin')"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_crm_bin_restore_wizard_form" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.restore.wizard.form</field>
+        <field name="model">sgt.crm.bin.restore.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Restore Deals">
+                <group>
+                    <group>
+                        <field name="funnel_filter"/>
+                    </group>
+                    <group>
+                        <field name="deal_count"/>
+                    </group>
+                </group>
+                <div class="mb-2 d-flex gap-2">
+                    <button name="action_select_all" type="object"
+                            string="Select All" class="btn btn-secondary btn-sm sgt-bin-plain-btn"/>
+                    <button name="action_clear_all" type="object"
+                            string="Clear All" class="btn btn-secondary btn-sm sgt-bin-plain-btn"/>
+                </div>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="selected" string=" "/>
+                        <field name="lead_id" column_invisible="1"/>
+                        <field name="sgt_trash_source_funnel_id" string="Funnel" optional="show"/>
+                        <field name="name"/>
+                        <field name="partner_name" string="Company"/>
+                        <field name="contact_name" optional="show"/>
+                        <field name="phone" optional="show"/>
+                        <field name="email_from" optional="show"/>
+                        <field name="stage_id" string="CRM Stage" optional="show"/>
+                        <field name="sgt_crm002_step" string="Data Stage" optional="show"/>
+                        <field name="sgt_crm002_sale_stage_id" string="Sale Stage" optional="show"/>
+                        <field name="expected_revenue" sum="Total Revenue" optional="show"/>
+                        <field name="user_id"/>
+                        <field name="source_id" optional="hide"/>
+                        <field name="tag_ids" widget="many2many_tags" optional="hide"/>
+                        <field name="sgt_crm002_stage_since" optional="show"/>
+                        <field name="sgt_trash_entered_at"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_restore_selected" type="object"
+                            string="Restore Deals"
+                            class="btn-primary sgt-bin-plain-btn"/>
+                    <button string="Cancel" class="btn-secondary sgt-bin-plain-btn" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_crm_bin_restore_all_list" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.restore.all.list</field>
+        <field name="model">crm.lead</field>
+        <field name="priority" eval="99"/>
+        <field name="arch" type="xml">
+            <list string="Restore Deals" create="0">
+                <header>
+                    <button name="action_open_restore_confirm_wizard" type="object"
+                            string="Restore Deals"
+                            class="btn btn-primary sgt-bin-plain-btn"
+                            display="always"/>
+                </header>
+                <field name="sgt_trash_source_funnel_id" string="Funnel" optional="show"/>
+                <field name="name"/>
+                <field name="partner_name" string="Company"/>
+                <field name="contact_name" optional="show"/>
+                <field name="phone" optional="show"/>
+                <field name="email_from" optional="show"/>
+                <field name="stage_id" string="CRM Stage" optional="show"/>
+                <field name="sgt_crm002_step" string="Data Stage" optional="show"/>
+                <field name="sgt_crm002_sale_stage_id" string="Sale Stage" optional="show"/>
+                <field name="expected_revenue" sum="Total Revenue" optional="show"/>
+                <field name="user_id"/>
+                <field name="source_id" optional="hide"/>
+                <field name="tag_ids" widget="many2many_tags" optional="hide"/>
+                <field name="sgt_crm002_stage_since" optional="show"/>
+                <field name="sgt_trash_entered_at"/>
+                <field name="sgt_trash_archived_at" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_crm_bin_all" model="ir.actions.act_window">
+        <field name="name">Bin - All Deals</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="view_crm_bin_restore_all_list"/>
+        <field name="domain">[('sgt_in_trash', '=', True)]</field>
+        <field name="context">{'sgt_in_bin': True, 'sgt_bin_all': True, 'create': False}</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_crm_bin_restore_all" model="ir.actions.act_window">
+        <field name="name">Restore Deals</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_crm_bin_restore_all_list"/>
+        <field name="domain">[('sgt_in_trash', '=', True)]</field>
+        <field name="context">{'group_by': ['sgt_trash_source_funnel_id'], 'sgt_in_bin': True, 'create': False}</field>
+        <field name="target">current</field>
+    </record>
+
+    <record id="action_crm_bin_restore_wizard" model="ir.actions.act_window">
+        <field name="name">Restore Deals</field>
+        <field name="res_model">sgt.crm.bin.restore.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_crm_bin_restore_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+
+    <record id="action_server_restore_from_bin" model="ir.actions.server">
+        <field name="name">Restore Deals</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_open_restore_confirm_wizard()</field>
+    </record>
+
+    <record id="view_crm_bin_restore_confirm_wizard_form" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.restore.confirm.wizard.form</field>
+        <field name="model">sgt.crm.bin.restore.confirm.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirm Restore">
+                <div class="py-2 fs-6">
+                    <span>Are you sure you want to restore </span>
+                    <field name="deal_count" class="fw-bold oe_inline"/>
+                    <span> deal(s) back to their original funnel and stage?</span>
+                </div>
+                <footer>
+                    <button name="action_confirm_restore" type="object"
+                            string="Confirm Restore" class="btn-primary sgt-bin-plain-btn"/>
+                    <button string="Cancel" class="btn-secondary sgt-bin-plain-btn" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_server_archive_from_bin" model="ir.actions.server">
+        <field name="name">Archive Deals (Clean Bin)</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_archive_from_bin()</field>
+    </record>
+
+    <record id="crm.crm_lead_action_pipeline" model="ir.actions.act_window">
+        <field name="domain">[('type','=','opportunity'), ('sgt_in_trash','=',False), '|', ('sgt_crm002_funnel_id','=',False), ('sgt_crm002_step','=','potential')]</field>
+    </record>
+
+    <record id="view_crm_bin_queue_list" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.queue.list</field>
+        <field name="model">sgt.crm.bin.queue</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_run_queue_now" type="object"
+                            string="Process Queue"
+                            class="btn btn-secondary sgt-bin-plain-btn"
+                            display="always"/>
+                </header>
+                <field name="lead_id"/>
+                <field name="user_id"/>
+                <field name="source_funnel_name"/>
+                <field name="source_stage_name"/>
+                <field name="stage_since"/>
+                <field name="days_in_stage"/>
+                <field name="state"/>
+                <field name="queued_at"/>
+                <field name="processed_at"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_crm_bin_queue_search" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.queue.search</field>
+        <field name="model">sgt.crm.bin.queue</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="lead_id"/>
+                <field name="source_funnel_name"/>
+                <filter string="Pending" name="pending" domain="[('state', '=', 'pending')]"/>
+                <filter string="Moved to Bin" name="moved" domain="[('state', '=', 'moved')]"/>
+                <filter string="Restored" name="restored" domain="[('state', '=', 'restored')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_crm_bin_queue" model="ir.actions.act_window">
+        <field name="name">Bin Queue</field>
+        <field name="res_model">sgt.crm.bin.queue</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_crm_bin_queue_list"/>
+        <field name="search_view_id" ref="view_crm_bin_queue_search"/>
+    </record>
+
+    <record id="view_crm_bin_purge_log_list" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.purge.log.list</field>
+        <field name="model">sgt.crm.bin.purge.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="purged_at"/>
+                <field name="deal_count"/>
+                <field name="csv_filename" column_invisible="1"/>
+                <field name="csv_file" filename="csv_filename" widget="binary"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_crm_bin_purge_log_form" model="ir.ui.view">
+        <field name="name">sgt.crm.bin.purge.log.form</field>
+        <field name="model">sgt.crm.bin.purge.log</field>
+        <field name="arch" type="xml">
+            <form string="Bin Purge Snapshot" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="purged_at"/>
+                        <field name="deal_count"/>
+                        <field name="csv_filename" invisible="1"/>
+                        <field name="csv_file" filename="csv_filename" widget="binary"/>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_crm_bin_purge_log" model="ir.actions.act_window">
+        <field name="name">Bin Purge Snapshots</field>
+        <field name="res_model">sgt.crm.bin.purge.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_crm_bin_purge_log_list"/>
+    </record>
+
+    <record id="res_config_settings_view_form_bin" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.sgt.crm.bin</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="CRM-010 Bin &amp; Retention" name="sgt_crm_bin_settings_block">
+                    <setting id="sgt_bin_days_setting"
+                             help="Number of inactive days in a funnel before a deal is automatically moved to Bin (0 to disable).">
+                        <field name="sgt_bin_days"/>
+                    </setting>
+                    <setting id="sgt_bin_archive_days_setting"
+                             help="Tier 1 (Avoid full Bin): Automatically archive deals after this many days in Bin (0 to disable). Data stays intact and restorable.">
+                        <field name="sgt_bin_archive_days"/>
+                    </setting>
+                    <setting id="sgt_bin_purge_days_setting"
+                             help="Tier 2 (Avoid permanent data loss): Export CSV snapshot and permanently purge deals after this many days archived (0 to disable).">
+                        <field name="sgt_bin_purge_days"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

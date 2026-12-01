@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kích hoạt ứng dụng Bán hàng (Sales App) để hiển thị đầy đủ trên thanh ứng dụng -->
+    <record id="sale.sale_menu_root" model="ir.ui.menu">
+        <field name="active" eval="True"/>
+    </record>
+
+    <!-- Menu cấp chính: Commission - Hoa hồng bên trong ứng dụng Sales -->
+    <menuitem id="menu_sale_commission_root"
+              name="Commission – Hoa hồng"
+              parent="sale.sale_menu_root"
+              sequence="35"/>
+
+    <!-- 1. Danh sách hoa hồng -->
+    <menuitem id="menu_sale_commission_list"
+              name="Danh sách hoa hồng"
+              parent="menu_sale_commission_root"
+              action="action_sgt_commission_all"
+              sequence="10"/>
+
+    <!-- 2. Quy tắc hoa hồng -->
+    <menuitem id="menu_sale_commission_rules"
+              name="Quy tắc hoa hồng"
+              parent="menu_sale_commission_root"
+              action="action_sgt_commission_rule"
+              sequence="20"/>
+
+    <!-- 3. Báo cáo hoa hồng -->
+    <menuitem id="menu_sale_commission_report"
+              name="Báo cáo hoa hồng"
+              parent="menu_sale_commission_root"
+              action="action_sgt_commission_report"
+              sequence="30"/>
+</odoo>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================ -->
+    <!-- 1. DANH MỤC SẢN PHẨM MATCH MAKING (DEMO)                     -->
+    <!-- ============================================================ -->
+    <record id="demo_cat_agri" model="mm.product.category">
+        <field name="name">Nông sản &amp; Thực phẩm</field>
+        <field name="code">AGRI</field>
+        <field name="sequence">1</field>
+        <field name="description">Gạo xuất khẩu, cà phê nhân, hạt điều, trái cây sấy khô và rau củ quả hữu cơ.</field>
+    </record>
+
+    <record id="demo_cat_seafood" model="mm.product.category">
+        <field name="name">Thủy hải sản</field>
+        <field name="code">SEAFOOD</field>
+        <field name="sequence">2</field>
+        <field name="description">Tôm sú, cá tra, cá basa, mực đông lạnh và thủy sản chế biến.</field>
+    </record>
+
+    <record id="demo_cat_textile" model="mm.product.category">
+        <field name="name">Dệt may &amp; Da giày</field>
+        <field name="code">TEXTILE</field>
+        <field name="sequence">3</field>
+        <field name="description">Vải sợi tự nhiên, quần áo thời trang, giày dép xuất khẩu.</field>
+    </record>
+
+    <record id="demo_cat_tech" model="mm.product.category">
+        <field name="name">Công nghệ &amp; Điện tử</field>
+        <field name="code">TECH</field>
+        <field name="sequence">4</field>
+        <field name="description">Thiết bị IoT, giải pháp chuyển đổi số, phần mềm quản lý ERP.</field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- 2. SỰ KIỆN GIAO THƯƠNG B2B (DEMO)                            -->
+    <!-- ============================================================ -->
+    <record id="demo_event_vietnam_expo" model="event.event">
+        <field name="name">Vietnam International B2B Expo 2026</field>
+        <field name="date_begin" eval="(DateTime.now() + relativedelta(months=1)).strftime('%Y-%m-%d 09:00:00')"/>
+        <field name="date_end" eval="(DateTime.now() + relativedelta(months=1, days=3)).strftime('%Y-%m-%d 18:00:00')"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- 3. CÁC DOANH NGHIỆP PHỤC VỤ THỬ NGHIỆM MATCH MAKING          -->
+    <!-- ============================================================ -->
+
+    <!-- Contact Nguồn: Công ty Nhập Khẩu Á Châu (Buyer, Nông nghiệp, Việt Nam, Danh mục Nông sản) -->
+    <record id="partner_demo_source_buyer" model="res.partner">
+        <field name="name">Công ty Cổ phần Xuất Nhập Khẩu Nông Sản Á Châu</field>
+        <field name="is_company">True</field>
+        <field name="matchmaking_type">buyer</field>
+        <field name="industry_id" ref="base.res_partner_industry_A"/>
+        <field name="country_id" ref="base.vn"/>
+        <field name="product_category_ids" eval="[(4, ref('demo_cat_agri')), (4, ref('demo_cat_seafood'))]"/>
+        <field name="event_ids" eval="[(4, ref('demo_event_vietnam_expo'))]"/>
+        <field name="product_details">Nhu cầu thu mua số lượng lớn gạo ST25, hạt điều và cà phê xuất khẩu thị trường EU.</field>
+        <field name="email">contact@achau-import.vn</field>
+        <field name="phone">02838999901</field>
+    </record>
+
+    <!-- Ứng viên 1: Tập Đoàn Nông Nghiệp Xanh (Seller, Nông nghiệp, Việt Nam, Danh mục Nông sản, Cùng sự kiện) -->
+    <!-- Điểm dự kiến: 30 (Cat) + 20 (Industry) + 20 (Event) + 20 (Buyer-Seller) + 5 (Country VN) = 95 ĐIỂM -->
+    <record id="partner_demo_candidate_1_perfect" model="res.partner">
+        <field name="name">Tập Đoàn Nông Nghiệp Xanh Việt Nam</field>
+        <field name="is_company">True</field>
+        <field name="matchmaking_type">seller</field>
+        <field name="industry_id" ref="base.res_partner_industry_A"/>
+        <field name="country_id" ref="base.vn"/>
+        <field name="product_category_ids" eval="[(4, ref('demo_cat_agri'))]"/>
+        <field name="event_ids" eval="[(4, ref('demo_event_vietnam_expo'))]"/>
+        <field name="product_details">Chuyên cung cấp gạo hữu cơ xuất khẩu, cà phê Robusta và nông sản chất lượng cao.</field>
+        <field name="email">sales@green-agri.vn</field>
+        <field name="phone">02838999902</field>
+    </record>
+
+    <!-- Ứng viên 2: Mekong Agro Thailand (Seller, Nông nghiệp, Thái Lan, Danh mục Nông sản, Cùng sự kiện) -->
+    <!-- Điểm dự kiến: 30 (Cat) + 20 (Industry) + 20 (Event) + 20 (Buyer-Seller) + 0 (Khác nước) = 90 ĐIỂM -->
+    <record id="partner_demo_candidate_2_thai" model="res.partner">
+        <field name="name">Mekong Agro Thailand Ltd</field>
+        <field name="is_company">True</field>
+        <field name="matchmaking_type">seller</field>
+        <field name="industry_id" ref="base.res_partner_industry_A"/>
+        <field name="country_id" ref="base.th"/>
+        <field name="product_category_ids" eval="[(4, ref('demo_cat_agri'))]"/>
+        <field name="event_ids" eval="[(4, ref('demo_event_vietnam_expo'))]"/>
+        <field name="product_details">Exporter of premium jasmine rice and agricultural commodities.</field>
+        <field name="email">export@mekongagro.th</field>
+        <field name="phone">+6627199903</field>
+    </record>
+
+    <!-- Ứng viên 3: HTX Thủy Sản Miền Tây (Seller, Nông nghiệp, Việt Nam, Danh mục Thủy sản, KHÔNG tham gia sự kiện) -->
+    <!-- Điểm dự kiến: 30 (Cat) + 20 (Industry) + 0 (Event) + 20 (Buyer-Seller) + 5 (Country VN) = 75 ĐIỂM -->
+    <record id="partner_demo_candidate_3_seafood" model="res.partner">
+        <field name="name">Hợp Tác Xã Thủy Sản &amp; Nông Sản Sông Tiền</field>
+        <field name="is_company">True</field>
+        <field name="matchmaking_type">seller</field>
+        <field name="industry_id" ref="base.res_partner_industry_A"/>
+        <field name="country_id" ref="base.vn"/>
+        <field name="product_category_ids" eval="[(4, ref('demo_cat_seafood'))]"/>
+        <field name="product_details">Vùng nuôi tôm thẻ chân trắng và thủy sản nước ngọt đạt chuẩn ASC.</field>
+        <field name="email">htx@songtien-aqua.vn</field>
+        <field name="phone">02733999904</field>
+    </record>
+
+    <!-- Ứng viên 4: Saigon Trade & Logistics (Both, Khác ngành, Việt Nam, Danh mục Nông sản, Cùng sự kiện) -->
+    <!-- Điểm dự kiến: 30 (Cat) + 0 (Industry) + 20 (Event) + 20 (Type Both tương thích) + 5 (Country VN) = 75 ĐIỂM -->
+    <record id="partner_demo_candidate_4_both" model="res.partner">
+        <field name="name">Saigon Global Trading &amp; Logistics Corp</field>
+        <field name="is_company">True</field>
+        <field name="matchmaking_type">both</field>
+        <field name="industry_id" ref="base.res_partner_industry_N"/>
+        <field name="country_id" ref="base.vn"/>
+        <field name="product_category_ids" eval="[(4, ref('demo_cat_agri')), (4, ref('demo_cat_textile'))]"/>
+        <field name="event_ids" eval="[(4, ref('demo_event_vietnam_expo'))]"/>
+        <field name="product_details">Thương mại xuất nhập khẩu hai chiều nông sản và cung cấp chuỗi cung ứng logistics.</field>
+        <field name="email">info@saigontrading.vn</field>
+        <field name="phone">02838999905</field>
+    </record>
+
+    <!-- Ứng viên 5: Doanh nghiệp không phù hợp (Buyer, Khác ngành, Mỹ, Không danh mục, Không sự kiện) -->
+    <!-- Điểm dự kiến: 0 ĐIỂM (Cùng là Buyer, không khớp tiêu chí nào) -> Không được lọt vào danh sách đề xuất -->
+    <record id="partner_demo_candidate_zero" model="res.partner">
+        <field name="name">North America IT Solutions Inc</field>
+        <field name="is_company">True</field>
+        <field name="matchmaking_type">buyer</field>
+        <field name="country_id" ref="base.us"/>
+        <field name="product_category_ids" eval="[(4, ref('demo_cat_tech'))]"/>
+        <field name="email">contact@na-itsolutions.com</field>
+    </record>
+</odoo>

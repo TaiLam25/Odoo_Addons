@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kế thừa Form View của crm.lead -->
+    <record id="view_crm_lead_form_inherit_source_tracking" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit.source.tracking</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">25</field>
+        <field name="arch" type="xml">
+            <!-- Thêm tab Lead Source Tracking vào notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page name="lead_source_tracking_page" string="Lead Source Tracking">
+                    <group>
+                        <group string="Nguồn &amp; Kênh tiếp thị">
+                            <field name="source_id"
+                                   options="{'no_create_edit': False, 'no_open': False}"
+                                   placeholder="Chọn hoặc tạo nguồn (Facebook, TikTok, Website...)"/>
+                            <field name="campaign_id"
+                                   options="{'no_create_edit': False, 'no_open': False}"
+                                   placeholder="Chọn hoặc tạo chiến dịch..."/>
+                            <field name="medium_id"
+                                   placeholder="Kênh (Banner, CPC, Email...)"/>
+                            <field name="event_id"
+                                   placeholder="Sự kiện liên kết (nếu có)..."/>
+                        </group>
+                        <group string="Hành động &amp; Đo lường">
+                            <div class="mt-2">
+                                <button name="action_view_source_analytics"
+                                        type="object"
+                                        string="Xem Báo cáo Nguồn này"
+                                        class="btn btn-outline-primary"
+                                        icon="fa-bar-chart"
+                                        invisible="not source_id"/>
+                            </div>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kế thừa List View crm.lead -->
+    <record id="view_crm_lead_tree_inherit_source_tracking" model="ir.ui.view">
+        <field name="name">crm.lead.tree.inherit.source.tracking</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="priority">25</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="source_id" optional="show" widget="badge"/>
+                <field name="campaign_id" optional="show"/>
+                <field name="event_id" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kế thừa Search View crm.lead -->
+    <record id="view_crm_lead_search_inherit_source_tracking" model="ir.ui.view">
+        <field name="name">crm.lead.search.inherit.source.tracking</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="priority">25</field>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='assigned_to_me']" position="after">
+                <separator/>
+                <filter string="Nguồn Facebook" name="filter_source_fb" domain="[('source_id.name', 'ilike', 'Facebook')]"/>
+                <filter string="Nguồn TikTok" name="filter_source_tt" domain="[('source_id.name', 'ilike', 'TikTok')]"/>
+                <filter string="Nguồn Website" name="filter_source_web" domain="[('source_id.name', 'ilike', 'Website')]"/>
+                <filter string="Nguồn Event" name="filter_source_ev" domain="[('source_id.name', 'ilike', 'Event')]"/>
+                <filter string="Nguồn HubSpot" name="filter_source_hs" domain="[('source_id.name', 'ilike', 'HubSpot')]"/>
+                <filter string="Nguồn Referral" name="filter_source_ref" domain="[('source_id.name', 'ilike', 'Referral')]"/>
+            </xpath>
+
+            <xpath expr="//group" position="inside">
+                <filter string="Nguồn (Source)" name="group_by_source" context="{'group_by': 'source_id'}"/>
+                <filter string="Chiến dịch (Campaign)" name="group_by_campaign" context="{'group_by': 'campaign_id'}"/>
+                <filter string="Sự kiện (Event)" name="group_by_event" context="{'group_by': 'event_id'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

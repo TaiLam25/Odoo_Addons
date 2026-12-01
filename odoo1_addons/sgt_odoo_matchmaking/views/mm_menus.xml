@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu Gốc: Match Making -->
+    <menuitem id="menu_mm_root"
+              name="Match Making"
+              sequence="25"/>
+
+    <!-- Menu Con: Hồ sơ Match Making -->
+    <menuitem id="menu_mm_lead"
+              name="Hồ sơ Match Making"
+              parent="menu_mm_root"
+              action="action_mm_lead"
+              sequence="10"/>
+
+    <!-- Menu Con: Báo cáo (cho Quản trị viên và người quản lý) -->
+    <menuitem id="menu_mm_report"
+              name="Báo cáo"
+              parent="menu_mm_root"
+              sequence="50"
+              groups="sgt_odoo_matchmaking.group_matchmaking_manager,base.group_system"/>
+
+    <!-- Menu Con: Phân tích Match Making -->
+    <menuitem id="menu_mm_report_analysis"
+              name="Phân tích Match Making"
+              parent="menu_mm_report"
+              action="action_mm_lead_report"
+              sequence="10"/>
+
+    <!-- Menu Con: Cấu hình (chỉ cho nhóm Quản trị viên) -->
+    <menuitem id="menu_mm_config"
+              name="Cấu hình"
+              parent="menu_mm_root"
+              sequence="90"
+              groups="sgt_odoo_matchmaking.group_matchmaking_manager,base.group_system"/>
+
+    <!-- Menu Con: Giai đoạn (Stages) -->
+    <menuitem id="menu_mm_stage"
+              name="Giai đoạn (Stages)"
+              parent="menu_mm_config"
+              action="action_mm_stage"
+              sequence="10"/>
+</odoo>

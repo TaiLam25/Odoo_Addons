@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View Hồ sơ Match Making -->
+    <record id="view_mm_lead_tree" model="ir.ui.view">
+        <field name="name">mm.lead.list</field>
+        <field name="model">mm.lead</field>
+        <field name="arch" type="xml">
+            <list string="Hồ sơ Match Making" sample="1">
+                <field name="name" string="Mã hồ sơ"/>
+                <field name="partner_id" string="Contact A"/>
+                <field name="email_1" string="Email A"/>
+                <field name="phone_1" string="Phone A"/>
+                <field name="partner_id_2" string="Contact B"/>
+                <field name="email_2" string="Email B"/>
+                <field name="phone_2" string="Phone B"/>
+                <field name="stage_id" widget="badge"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="has_duplicate" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View Hồ sơ Match Making -->
+    <record id="view_mm_lead_form" model="ir.ui.view">
+        <field name="name">mm.lead.form</field>
+        <field name="model">mm.lead</field>
+        <field name="arch" type="xml">
+            <form string="Hồ sơ Match Making">
+                <header>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1', 'fold_field': 'fold'}"/>
+                </header>
+                <sheet>
+                    <field name="has_duplicate" invisible="1"/>
+
+                    <!-- Khung cảnh báo trùng lặp & Nút xem hồ sơ đã tồn tại -->
+                    <div class="alert alert-warning d-flex align-items-center justify-content-between p-2 mb-3 shadow-sm border border-warning" role="alert" invisible="not has_duplicate">
+                        <div>
+                            <i class="fa fa-exclamation-triangle me-2 text-warning fs-5" title="Cảnh báo trùng lặp"/>
+                            <strong>Cảnh báo trùng lặp:</strong> Cặp đối tác này đã có hồ sơ Match Making 
+                            (<field name="duplicate_lead_id" readonly="1" class="fw-bold text-dark"/>).
+                        </div>
+                        <button name="action_open_duplicate_lead" 
+                                type="object" 
+                                string="Xem hồ sơ đã tồn tại" 
+                                class="btn btn-sm btn-warning text-dark fw-bold ms-2"
+                                icon="fa-external-link"/>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Mã hồ sơ Match Making"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Bên A (Contact A)">
+                            <field name="partner_id" required="1" options="{'no_create_edit': True}" placeholder="Chọn Contact hoặc Doanh nghiệp A..."/>
+                            <field name="email_1" widget="email"/>
+                            <field name="phone_1" widget="phone"/>
+                        </group>
+                        <group string="Bên B (Contact B)">
+                            <field name="partner_id_2" required="1" options="{'no_create_edit': True}" placeholder="Chọn Contact hoặc Doanh nghiệp B..."/>
+                            <field name="email_2" widget="email"/>
+                            <field name="phone_2" widget="phone"/>
+                        </group>
+                    </group>
+                    <group string="Quản lý &amp; Phân công">
+                        <group>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="allow_duplicate" invisible="not has_duplicate" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ghi chú kết nối" name="notes">
+                            <field name="notes" placeholder="Nhập chi tiết nhu cầu kết nối, biên bản làm việc hoặc thỏa thuận hợp tác..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Kanban View Hồ sơ Match Making -->
+    <record id="view_mm_lead_kanban" model="ir.ui.view">
+        <field name="name">mm.lead.kanban</field>
+        <field name="model">mm.lead</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" class="o_kanban_small_column" sample="1">
+                <field name="stage_id"/>
+                <field name="user_id"/>
+                <field name="phone_1"/>
+                <field name="email_1"/>
+                <field name="phone_2"/>
+                <field name="email_2"/>
+                <field name="has_duplicate"/>
+                <field name="duplicate_lead_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <field class="fw-bold fs-6 text-primary" name="name"/>
+                            <span t-if="record.has_duplicate.raw_value" class="badge text-bg-warning" title="Cặp đối tác đã có hồ sơ trùng lặp">
+                                <i class="fa fa-copy me-1" title="Trùng lặp"/>Trùng lặp
+                            </span>
+                        </div>
+                        <div class="text-muted small mt-1">
+                            <div><i class="fa fa-handshake-o me-1 text-info" title="Bên A"/> <strong>Bên A:</strong> <field name="partner_id"/></div>
+                            <div t-if="record.phone_1.value or record.email_1.value" class="text-truncate ps-3 text-secondary">
+                                <t t-if="record.phone_1.value"><i class="fa fa-phone me-1" title="Điện thoại A"/><field name="phone_1"/> </t>
+                                <t t-if="record.email_1.value"><i class="fa fa-envelope-o me-1" title="Email A"/><field name="email_1"/></t>
+                            </div>
+                            <div class="mt-1"><i class="fa fa-building-o me-1 text-success" title="Bên B"/> <strong>Bên B:</strong> <field name="partner_id_2"/></div>
+                            <div t-if="record.phone_2.value or record.email_2.value" class="text-truncate ps-3 text-secondary">
+                                <t t-if="record.phone_2.value"><i class="fa fa-phone me-1" title="Điện thoại B"/><field name="phone_2"/> </t>
+                                <t t-if="record.email_2.value"><i class="fa fa-envelope-o me-1" title="Email B"/><field name="email_2"/></t>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <field name="stage_id" widget="badge"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Search View Hồ sơ Match Making -->
+    <record id="view_mm_lead_search" model="ir.ui.view">
+        <field name="name">mm.lead.search</field>
+        <field name="model">mm.lead</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Match Making">
+                <field name="name" string="Mã hồ sơ"/>
+                <field name="partner_id" string="Contact A"/>
+                <field name="partner_id_2" string="Contact B"/>
+                <field name="user_id" string="Người phụ trách"/>
+                <field name="stage_id" string="Giai đoạn"/>
+                <separator/>
+                <filter string="Hồ sơ của tôi" name="my_leads" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Mới (New)" name="stage_new" domain="[('stage_id.name', '=', 'New')]"/>
+                <filter string="Đạt yêu cầu (Qualified)" name="stage_qualified" domain="[('stage_id.name', '=', 'Qualified')]"/>
+                <filter string="Đề xuất (Proposition)" name="stage_proposition" domain="[('stage_id.name', '=', 'Proposition')]"/>
+                <filter string="Thành công (Won)" name="stage_won" domain="[('stage_id.name', '=', 'Won')]"/>
+                <separator/>
+                <filter string="Đã lưu trữ" name="archived" domain="[('active', '=', False)]"/>
+                <group colspan="16">
+                    <filter string="Giai đoạn" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                    <filter string="Người phụ trách" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Bên A (Contact A)" name="group_partner_1" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Bên B (Contact B)" name="group_partner_2" context="{'group_by': 'partner_id_2'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Graph View Hồ sơ Match Making -->
+    <record id="view_mm_lead_graph" model="ir.ui.view">
+        <field name="name">mm.lead.graph</field>
+        <field name="model">mm.lead</field>
+        <field name="arch" type="xml">
+            <graph string="Thống kê Match Making" sample="1">
+                <field name="stage_id"/>
+                <field name="user_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Pivot View Hồ sơ Match Making -->
+    <record id="view_mm_lead_pivot" model="ir.ui.view">
+        <field name="name">mm.lead.pivot</field>
+        <field name="model">mm.lead</field>
+        <field name="arch" type="xml">
+            <pivot string="Phân tích Match Making" sample="1">
+                <field name="create_date" interval="month" type="row"/>
+                <field name="stage_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Action Quản lý Hồ sơ Match Making -->
+    <record id="action_mm_lead" model="ir.actions.act_window">
+        <field name="name">Hồ sơ Match Making</field>
+        <field name="res_model">mm.lead</field>
+        <field name="view_mode">kanban,list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_mm_lead_search"/>
+        <field name="context">{'search_default_my_leads': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo hồ sơ Match Making kết nối doanh nghiệp đầu tiên!
+            </p>
+            <p>
+                Kết nối các doanh nghiệp và đối tác, quản lý tiến độ hợp tác qua các giai đoạn từ New đến Won.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action Báo cáo & Phân tích Match Making (dành cho Quản lý) -->
+    <record id="action_mm_lead_report" model="ir.actions.act_window">
+        <field name="name">Phân tích Match Making</field>
+        <field name="res_model">mm.lead</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="search_view_id" ref="view_mm_lead_search"/>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Báo cáo và phân tích số lượng hồ sơ Match Making theo giai đoạn và người phụ trách!
+            </p>
+        </field>
+    </record>
+</odoo>

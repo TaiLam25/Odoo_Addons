@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sgt_commission_salesman,sgt.commission.salesman,model_sgt_commission,sales_team.group_sale_salesman,1,0,0,0
+access_sgt_commission_manager,sgt.commission.manager,model_sgt_commission,sales_team.group_sale_manager,1,1,1,0
+access_sgt_commission_accountant,sgt.commission.accountant,model_sgt_commission,account.group_account_invoice,1,1,0,0
+access_sgt_commission_admin,sgt.commission.admin,model_sgt_commission,base.group_system,1,1,1,1
+access_sgt_commission_rule_salesman,sgt.commission.rule.salesman,model_sgt_commission_rule,sales_team.group_sale_salesman,1,0,0,0
+access_sgt_commission_rule_manager,sgt.commission.rule.manager,model_sgt_commission_rule,sales_team.group_sale_manager,1,1,1,0
+access_sgt_commission_rule_accountant,sgt.commission.rule.accountant,model_sgt_commission_rule,account.group_account_invoice,1,0,0,0
+access_sgt_commission_rule_admin,sgt.commission.rule.admin,model_sgt_commission_rule,base.group_system,1,1,1,1
+access_sgt_commission_tier_salesman,sgt.commission.rule.tier.salesman,model_sgt_commission_rule_tier,sales_team.group_sale_salesman,1,0,0,0
+access_sgt_commission_tier_manager,sgt.commission.rule.tier.manager,model_sgt_commission_rule_tier,sales_team.group_sale_manager,1,1,1,0
+access_sgt_commission_tier_accountant,sgt.commission.rule.tier.accountant,model_sgt_commission_rule_tier,account.group_account_invoice,1,0,0,0
+access_sgt_commission_tier_admin,sgt.commission.rule.tier.admin,model_sgt_commission_rule_tier,base.group_system,1,1,1,1

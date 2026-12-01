@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View: Danh sách hoa hồng -->
+    <record id="view_sgt_commission_tree" model="ir.ui.view">
+        <field name="name">sgt.commission.list</field>
+        <field name="model">sgt.commission</field>
+        <field name="arch" type="xml">
+            <list string="Danh sách hoa hồng" sample="1"
+                  decoration-info="state == 'draft'"
+                  decoration-primary="state == 'approved'"
+                  decoration-success="state == 'paid'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="user_id"/>
+                <field name="team_id" optional="show"/>
+                <field name="partner_id" optional="show"/>
+                <field name="trigger_source"/>
+                <field name="commission_base_amount" sum="Tổng doanh thu căn cứ"/>
+                <field name="rate" widget="percentage" optional="show"/>
+                <field name="commission_amount" sum="Tổng số tiền hoa hồng" class="fw-bold"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="order_id" optional="hide"/>
+                <field name="invoice_id" optional="hide"/>
+                <field name="lead_id" optional="hide"/>
+                <field name="approved_by" optional="hide"/>
+                <field name="paid_by" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-primary="state == 'approved'"
+                       decoration-success="state == 'paid'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Chi tiết hoa hồng -->
+    <record id="view_sgt_commission_form" model="ir.ui.view">
+        <field name="name">sgt.commission.form</field>
+        <field name="model">sgt.commission</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết hoa hồng">
+                <header>
+                    <button name="action_approve" string="Duyệt hoa hồng" type="object"
+                            class="oe_highlight" invisible="state != 'draft'"
+                            groups="sales_team.group_sale_manager,base.group_system"/>
+                    <button name="action_paid" string="Xác nhận chi trả" type="object"
+                            class="btn-success" invisible="state != 'approved'"
+                            groups="account.group_account_invoice,account.group_account_user,base.group_system"/>
+                    <button name="action_cancel" string="Hủy hoa hồng" type="object"
+                            invisible="state not in ('draft', 'approved')"
+                            groups="sales_team.group_sale_manager,account.group_account_invoice,base.group_system"/>
+                    <button name="action_draft" string="Đặt lại dự thảo" type="object"
+                            invisible="state != 'cancelled'"
+                            groups="sales_team.group_sale_manager,base.group_system"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Mã khoản hoa hồng</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Đối tượng &amp; Quy tắc hưởng">
+                            <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="team_id" readonly="state != 'draft'"/>
+                            <field name="rule_id" readonly="state != 'draft'"/>
+                            <field name="trigger_source" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="Giao dịch nguồn">
+                            <field name="partner_id"/>
+                            <field name="order_id" readonly="state != 'draft'"/>
+                            <field name="invoice_id" readonly="state != 'draft'"/>
+                            <field name="lead_id" readonly="state != 'draft'"/>
+                            <field name="unique_code" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Số liệu tính toán hoa hồng">
+                        <group>
+                            <field name="source_amount" readonly="state != 'draft'"/>
+                            <field name="partial_payment_ratio" readonly="state != 'draft'"/>
+                            <field name="commission_base_amount" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="rate" readonly="state != 'draft'"/>
+                            <div class="o_td_label">
+                                <label for="commission_amount" class="fw-bold fs-4 text-success" string="Số tiền hoa hồng"/>
+                            </div>
+                            <field name="commission_amount" nolabel="1" class="fw-bold fs-4 text-success" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Thông tin Phê duyệt &amp; Chi trả" invisible="state == 'draft'">
+                        <group string="Phê duyệt">
+                            <field name="approved_by"/>
+                            <field name="approved_date"/>
+                        </group>
+                        <group string="Thanh toán chi trả">
+                            <field name="paid_by"/>
+                            <field name="paid_date"/>
+                            <field name="payment_reference" readonly="state == 'paid'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ghi chú &amp; Lịch sử đối soát">
+                            <field name="note" placeholder="Nhập ghi chú giải trình hoặc thông tin chi trả..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View: Tìm kiếm hoa hồng -->
+    <record id="view_sgt_commission_search" model="ir.ui.view">
+        <field name="name">sgt.commission.search</field>
+        <field name="model">sgt.commission</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm hoa hồng">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="partner_id"/>
+                <field name="order_id"/>
+                <field name="invoice_id"/>
+                <field name="lead_id"/>
+                <separator/>
+                <filter string="Hoa hồng của tôi" name="my_commissions" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Dự thảo (Chờ duyệt)" name="state_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Đã duyệt (Chờ chi trả)" name="state_approved" domain="[('state', '=', 'approved')]"/>
+                <filter string="Đã thanh toán" name="state_paid" domain="[('state', '=', 'paid')]"/>
+                <separator/>
+                <filter string="Tháng hiện tại" name="current_month"
+                        domain="[('date', '&gt;=', (context_today()).strftime('%Y-%m-01')),
+                                 ('date', '&lt;=', (context_today() + relativedelta(day=31)).strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter string="Nhân viên kinh doanh" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Đội ngũ bán hàng" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Trạng thái" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Nguồn kích hoạt" name="group_trigger" context="{'group_by': 'trigger_source'}"/>
+                    <filter string="Tháng phát sinh" name="group_date" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Pivot View: Báo cáo ma trận hoa hồng -->
+    <record id="view_sgt_commission_pivot" model="ir.ui.view">
+        <field name="name">sgt.commission.pivot</field>
+        <field name="model">sgt.commission</field>
+        <field name="arch" type="xml">
+            <pivot string="Phân tích hoa hồng Sales" sample="1">
+                <field name="user_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="commission_amount" type="measure"/>
+                <field name="commission_base_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph View: Biểu đồ hoa hồng -->
+    <record id="view_sgt_commission_graph" model="ir.ui.view">
+        <field name="name">sgt.commission.graph</field>
+        <field name="model">sgt.commission</field>
+        <field name="arch" type="xml">
+            <graph string="Biểu đồ hoa hồng Sales" type="bar" sample="1">
+                <field name="user_id"/>
+                <field name="commission_amount" type="measure"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Action: Toàn bộ danh sách hoa hồng -->
+    <record id="action_sgt_commission_all" model="ir.actions.act_window">
+        <field name="name">Danh sách hoa hồng</field>
+        <field name="res_model">sgt.commission</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="search_view_id" ref="view_sgt_commission_search"/>
+        <field name="context">{'search_default_current_month': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có khoản hoa hồng nào được ghi nhận!
+            </p>
+            <p>
+                Hoa hồng sẽ tự động phát sinh khi Hóa đơn được thanh toán, Đơn hàng được xác nhận hoặc Deal CRM đạt trạng thái Thắng.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Báo cáo hoa hồng (Mặc định mở Pivot & Graph) -->
+    <record id="action_sgt_commission_report" model="ir.actions.act_window">
+        <field name="name">Báo cáo hoa hồng</field>
+        <field name="res_model">sgt.commission</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_sgt_commission_search"/>
+        <field name="context">{'search_default_current_month': 1, 'search_default_group_user': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Báo cáo phân tích hoa hồng Sales đa chiều!
+            </p>
+            <p>
+                Theo dõi tổng hoa hồng dự kiến, đã duyệt và đã thanh toán theo từng nhân viên, đội Sales và tháng phát sinh.
+            </p>
+        </field>
+    </record>
+</odoo>

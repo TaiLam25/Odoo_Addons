@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kế thừa Form View của crm.stage để cấu hình SLA -->
+    <record id="crm_stage_view_form_inherit_aging" model="ir.ui.view">
+        <field name="name">crm.stage.view.form.inherit.aging</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="after">
+                <group string="Cấu hình giới hạn thời gian (SLA)">
+                    <group>
+                        <field name="max_days" bold="1"/>
+                        <field name="alert_manager_id"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kế thừa Tree/List View của crm.stage -->
+    <record id="crm_stage_view_tree_inherit_aging" model="ir.ui.view">
+        <field name="name">crm.stage.view.tree.inherit.aging</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_won']" position="before">
+                <field name="max_days" bold="1"/>
+                <field name="alert_manager_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

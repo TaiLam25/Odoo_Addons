@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Doanh nghiệp / Đối tác Demo -->
+    <record id="demo_partner_techcorp" model="res.partner">
+        <field name="name">Saigon High-Tech Corp</field>
+        <field name="is_company" eval="True"/>
+        <field name="email">contact@saigontech.example.com</field>
+        <field name="phone">+842838111111</field>
+        <field name="website">https://saigontech.example.com</field>
+    </record>
+
+    <record id="demo_partner_logistics" model="res.partner">
+        <field name="name">Mekong Logistics Solutions</field>
+        <field name="is_company" eval="True"/>
+        <field name="email">info@mekonglogistics.example.com</field>
+        <field name="phone">+842838222222</field>
+        <field name="website">https://mekonglogistics.example.com</field>
+    </record>
+
+    <record id="demo_partner_agri" model="res.partner">
+        <field name="name">An Nam Agri Export</field>
+        <field name="is_company" eval="True"/>
+        <field name="email">sales@annamagri.example.com</field>
+        <field name="phone">+842838333333</field>
+        <field name="website">https://annamagri.example.com</field>
+    </record>
+
+    <!-- Hồ sơ Match Making Demo -->
+    <record id="demo_mm_lead_1" model="mm.lead">
+        <field name="partner_id" ref="demo_partner_techcorp"/>
+        <field name="partner_id_2" ref="demo_partner_logistics"/>
+        <field name="stage_id" ref="stage_new"/>
+        <field name="email_1">contact@saigontech.example.com</field>
+        <field name="phone_1">+842838111111</field>
+        <field name="email_2">info@mekonglogistics.example.com</field>
+        <field name="phone_2">+842838222222</field>
+        <field name="notes"><![CDATA[<p>Kết nối giải pháp tự động hóa kho bãi công nghệ cao cho đơn vị vận tải Mekong Logistics.</p>]]></field>
+    </record>
+
+    <record id="demo_mm_lead_2" model="mm.lead">
+        <field name="partner_id" ref="demo_partner_techcorp"/>
+        <field name="partner_id_2" ref="demo_partner_agri"/>
+        <field name="stage_id" ref="stage_qualified"/>
+        <field name="email_1">contact@saigontech.example.com</field>
+        <field name="phone_1">+842838111111</field>
+        <field name="email_2">sales@annamagri.example.com</field>
+        <field name="phone_2">+842838333333</field>
+        <field name="notes"><![CDATA[<p>Ứng dụng công nghệ cảm biến IoT giám sát chuỗi cung ứng nông sản xuất khẩu.</p>]]></field>
+    </record>
+</odoo>

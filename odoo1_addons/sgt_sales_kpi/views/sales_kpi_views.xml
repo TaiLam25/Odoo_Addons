@@ -1,0 +1,405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_sgt_sales_kpi_list" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.list</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <list string="KPI Sales theo tháng"
+                  decoration-danger="achievement_rate &lt; 80.0 and state != 'cancel'"
+                  decoration-warning="achievement_rate &gt;= 80.0 and achievement_rate &lt; 100.0 and state != 'cancel'"
+                  decoration-success="achievement_rate &gt;= 100.0 and state != 'cancel'"
+                  decoration-muted="state == 'cancel'">
+                <header>
+                    <button name="%(action_sgt_sales_kpi_batch_wizard)d"
+                            string="Thiết lập nhanh KPI tháng mới"
+                            type="action"
+                            class="btn-primary"
+                            icon="fa-bolt"/>
+                </header>
+                <field name="name"/>
+                <field name="period"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="show"/>
+                <field name="kpi_source" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="is_alert" column_invisible="1"/>
+                <field name="target_amount" widget="monetary" sum="Tổng Target"/>
+                <field name="actual_amount" widget="monetary" sum="Tổng Actual"/>
+                <field name="remaining_amount" widget="monetary" sum="Tổng Còn thiếu"/>
+                <field name="forecast_amount" widget="monetary" optional="show" sum="Tổng Dự báo"/>
+                <field name="achievement_rate" widget="progressbar"/>
+                <field name="rank_display" optional="show"/>
+                <field name="alert_state" widget="badge"
+                       decoration-danger="alert_state == 'danger'"
+                       decoration-warning="alert_state == 'warning'"
+                       decoration-success="alert_state in ('success', 'exceeded')"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-primary="state == 'confirmed'"
+                       decoration-success="state == 'done'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Dedicated Actionable List View cho Cảnh báo KPI -->
+    <record id="view_sgt_sales_kpi_alert_list" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.alert.list</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <list string="Cảnh báo &amp; Đốc thúc KPI"
+                  decoration-danger="pacing_status == 'critical'"
+                  decoration-warning="pacing_status == 'behind'"
+                  decoration-success="pacing_status == 'on_track'"
+                  decoration-info="pacing_status == 'ahead'"
+                  create="0">
+                <header>
+                    <button name="action_batch_send_pacing_reminders"
+                            string="⚡ Gửi đốc thúc hàng loạt cho nhân viên chậm tiến độ"
+                            type="object"
+                            class="btn-danger"
+                            icon="fa-bullhorn"
+                            groups="sales_team.group_sale_manager"/>
+                </header>
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="show"/>
+                <field name="period"/>
+                <field name="target_amount" widget="monetary"/>
+                <field name="actual_amount" widget="monetary"/>
+                <field name="remaining_amount" widget="monetary" sum="Tổng thiếu hụt"/>
+                <field name="achievement_rate" widget="progressbar"/>
+                <field name="pacing_status" widget="badge"
+                       decoration-danger="pacing_status == 'critical'"
+                       decoration-warning="pacing_status == 'behind'"
+                       decoration-success="pacing_status == 'on_track'"
+                       decoration-info="pacing_status == 'ahead'"/>
+                <field name="days_remaining" string="Còn lại (ngày)"/>
+                <field name="required_daily_amount" widget="monetary" string="Cần chốt / ngày"/>
+                <field name="rescue_lead_count" string="Số Deal mở"/>
+                <field name="rescue_lead_revenue" widget="monetary" string="Pipeline mở" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <button name="action_send_pacing_reminder" string="Đốc thúc"
+                        type="object" icon="fa-paper-plane" class="btn-sm btn-outline-danger"
+                        title="Gửi tin nhắn nhắc nhở trực tiếp vào Discuss của nhân viên"
+                        groups="sales_team.group_sale_manager"/>
+                <button name="action_view_rescue_leads" string="Xem Deal mở"
+                        type="object" icon="fa-crosshairs" class="btn-sm btn-outline-primary"
+                        title="Mở các cơ hội CRM đang mở để cùng lên chiến lược chốt đơn"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_sgt_sales_kpi_form" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.form</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <form string="Chỉ tiêu KPI Sales">
+                <header>
+                    <button name="action_confirm" string="Xác nhận chỉ tiêu" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" string="Đóng kỳ đánh giá" type="object"
+                            class="btn-secondary" invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft" string="Đặt về Nháp" type="object"
+                            invisible="state not in ('confirmed', 'done', 'cancel')"/>
+                    <button name="action_cancel" string="Hủy KPI" type="object"
+                            invisible="state in ('done', 'cancel')"/>
+                    <button name="action_refresh_kpi" string="Cập nhật số liệu" type="object"
+                            class="btn-outline-primary" icon="fa-refresh"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_sale_orders" type="object"
+                                class="oe_stat_button" icon="fa-line-chart">
+                            <field name="order_count" widget="statinfo" string="Cơ hội / Đơn hàng"/>
+                        </button>
+                    </div>
+
+                    <!-- Visual KPI Alert Banners -->
+                    <div class="alert alert-danger mb-3 d-flex justify-content-between align-items-center" role="alert"
+                         invisible="pacing_status != 'critical' or state != 'confirmed'">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-fire fa-2x me-3 text-danger" title="Báo động đỏ nhịp độ"/>
+                            <div>
+                                <h6 class="mb-1 text-danger fw-bold">🚨 BÁO ĐỘNG ĐỎ: NGUY CƠ RỚT KPI CAO!</h6>
+                                <span>Tiến độ hiện tại đang trễ nghiêm trọng so với thời gian đã qua trong kỳ. Còn <strong><field name="days_remaining" readonly="1"/> ngày</strong>, cần chốt trung bình <strong><field name="required_daily_amount" widget="monetary" readonly="1"/> / ngày</strong> để hoàn thành chỉ tiêu.</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 ms-3">
+                            <button name="action_send_pacing_reminder" string="Gửi đốc thúc Discuss" type="object"
+                                    class="btn btn-sm btn-danger" icon="fa-paper-plane"
+                                    groups="sales_team.group_sale_manager"/>
+                            <button name="action_view_rescue_leads" string="Xem Deal mở cứu số" type="object"
+                                    class="btn btn-sm btn-outline-danger" icon="fa-crosshairs"/>
+                        </div>
+                    </div>
+                    <div class="alert alert-warning mb-3 d-flex justify-content-between align-items-center" role="alert"
+                         invisible="pacing_status != 'behind' or state != 'confirmed'">
+                        <div class="d-flex align-items-center">
+                            <i class="fa fa-exclamation-circle fa-2x me-3 text-warning" title="Chậm tiến độ"/>
+                            <div>
+                                <h6 class="mb-1 text-warning fw-bold">⚠️ CẢNH BÁO CHẬM TIẾN ĐỘ THỜI GIAN</h6>
+                                <span>Doanh số đang chạy chậm hơn số ngày trong kỳ. Còn <strong><field name="days_remaining" readonly="1"/> ngày</strong>, cần chốt <strong><field name="required_daily_amount" widget="monetary" readonly="1"/> / ngày</strong> để kịp tiến độ.</span>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 ms-3">
+                            <button name="action_send_pacing_reminder" string="Gửi đốc thúc Discuss" type="object"
+                                    class="btn btn-sm btn-warning" icon="fa-paper-plane"
+                                    groups="sales_team.group_sale_manager"/>
+                            <button name="action_view_rescue_leads" string="Xem Deal mở" type="object"
+                                    class="btn btn-sm btn-outline-warning" icon="fa-crosshairs"/>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger mb-3 d-flex align-items-center" role="alert"
+                         invisible="alert_state != 'danger' or state == 'cancel' or pacing_status in ('critical', 'behind')">
+                        <i class="fa fa-exclamation-triangle fa-2x me-3" title="Cảnh báo chưa đạt"/>
+                        <div>
+                            <strong>Cảnh báo KPI chưa đạt!</strong> Tỷ lệ hoàn thành đang dưới 80% chỉ tiêu. Cần đẩy mạnh bán hàng trong kỳ.
+                        </div>
+                    </div>
+                    <div class="alert alert-warning mb-3 d-flex align-items-center" role="alert"
+                         invisible="alert_state != 'warning' or state == 'cancel' or pacing_status in ('critical', 'behind')">
+                        <i class="fa fa-clock-o fa-2x me-3" title="Cần tăng tốc"/>
+                        <div>
+                            <strong>Cần tăng tốc!</strong> Doanh số đang đạt từ 80% đến dưới 100% chỉ tiêu.
+                        </div>
+                    </div>
+                    <div class="alert alert-success mb-3 d-flex align-items-center" role="alert"
+                         invisible="alert_state not in ('success', 'exceeded') or state == 'cancel'">
+                        <i class="fa fa-check-circle fa-2x me-3" title="Xuất sắc"/>
+                        <div>
+                            <strong>Xuất sắc!</strong> Đã hoàn thành hoặc vượt chỉ tiêu KPI được giao trong kỳ.
+                        </div>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Mã KPI"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <div class="mb-2" invisible="not rank_display">
+                            <span class="badge text-bg-primary fs-6">
+                                <i class="fa fa-trophy me-1" title="Xếp hạng"/>
+                                <field name="rank_display" readonly="1"/>
+                            </span>
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="Thông tin nhân sự &amp; Kỳ đánh giá">
+                            <field name="kpi_source" widget="radio" options="{'horizontal': true}"
+                                   readonly="state in ('done', 'cancel')"/>
+                            <field name="user_id" widget="many2one_avatar_user"
+                                   readonly="state in ('done', 'cancel')"/>
+                            <field name="team_id" readonly="state in ('done', 'cancel')"/>
+                            <label for="period_month" string="Kỳ đánh giá (Tháng / Năm)"/>
+                            <div class="o_row">
+                                <field name="period_month" readonly="state in ('done', 'cancel')"/>
+                                <span> / </span>
+                                <field name="period_year" readonly="state in ('done', 'cancel')"/>
+                            </div>
+                            <field name="period" readonly="1"/>
+                            <field name="date_from" readonly="1"/>
+                            <field name="date_to" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state in ('done', 'cancel')"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="is_alert" invisible="1"/>
+                        </group>
+                        <group string="Chỉ tiêu &amp; Kết quả doanh số">
+                            <field name="target_amount" widget="monetary"
+                                   readonly="state in ('done', 'cancel')"/>
+                            <field name="actual_amount" widget="monetary" readonly="1"/>
+                            <field name="remaining_amount" widget="monetary" readonly="1"/>
+                            <field name="achievement_rate" widget="progressbar"/>
+                            <field name="alert_state" widget="badge"
+                                   decoration-danger="alert_state == 'danger'"
+                                   decoration-warning="alert_state == 'warning'"
+                                   decoration-success="alert_state in ('success', 'exceeded')"
+                                   readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Dự báo cuối tháng &amp; Xếp hạng nâng cao">
+                        <group>
+                            <field name="forecast_amount" widget="monetary" readonly="1"/>
+                            <field name="forecast_rate" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="rank" readonly="1"/>
+                            <field name="rank_display" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Cảnh báo nhịp độ &amp; Đốc thúc (Rescue Center)" name="pacing_rescue_page">
+                            <group>
+                                <group string="Phân tích nhịp độ thời gian (Pacing)">
+                                    <field name="pacing_status" widget="badge"
+                                           decoration-danger="pacing_status == 'critical'"
+                                           decoration-warning="pacing_status == 'behind'"
+                                           decoration-success="pacing_status == 'on_track'"
+                                           decoration-info="pacing_status == 'ahead'"
+                                           readonly="1"/>
+                                    <field name="days_total" readonly="1"/>
+                                    <field name="days_elapsed" readonly="1"/>
+                                    <field name="days_remaining" readonly="1"/>
+                                    <field name="expected_rate_today" widget="progressbar"/>
+                                    <field name="pacing_gap_rate" readonly="1"/>
+                                    <field name="required_daily_amount" widget="monetary" readonly="1"/>
+                                </group>
+                                <group string="Kế hoạch cứu số &amp; Đốc thúc">
+                                    <field name="rescue_lead_count" readonly="1"/>
+                                    <field name="rescue_lead_revenue" widget="monetary" readonly="1"/>
+                                    <field name="last_reminder_date" readonly="1"/>
+                                    <div class="mt-3">
+                                        <button name="action_send_pacing_reminder" string="Gửi đốc thúc vào Discuss"
+                                                type="object" class="btn btn-primary me-2 mb-2" icon="fa-paper-plane"
+                                                groups="sales_team.group_sale_manager"/>
+                                        <button name="action_view_rescue_leads" string="Mở danh sách Deal CRM để cứu KPI"
+                                                type="object" class="btn btn-outline-primary mb-2" icon="fa-crosshairs"/>
+                                    </div>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Quy tắc tính toán doanh số" name="calculation_rules">
+                            <div class="p-3 bg-light rounded">
+                                <h5 class="text-primary mb-3">
+                                    <i class="fa fa-info-circle me-2" title="Thông tin quy tắc"/>Quy tắc hệ thống tự động ghi nhận doanh số:
+                                </h5>
+                                <ul>
+                                    <li><strong>Nguồn 1: Cơ hội CRM thành công (Won Stage):</strong>
+                                        <ul>
+                                            <li>Chỉ ghi nhận các cơ hội (Leads/Deals) thuộc giai đoạn thành công (<code>stage_id.is_won = True</code>).</li>
+                                            <li>Thời điểm ghi nhận: Ngày đóng/chốt (<code>date_closed</code>) nằm trong kỳ đánh giá KPI.</li>
+                                            <li>Doanh số ghi nhận theo giá trị dự kiến (<code>expected_revenue</code>) của cơ hội, tự động quy đổi ngoại tệ.</li>
+                                        </ul>
+                                    </li>
+                                    <li class="mt-2"><strong>Nguồn 2: Đơn hàng bán (Sales Order):</strong>
+                                        <ul>
+                                            <li>Chỉ tính các đơn hàng có trạng thái <code>Đơn hàng bán (Sales Order - 'sale')</code>.</li>
+                                            <li>Loại trừ: Báo giá nháp (<code>draft</code>), Báo giá đã gửi (<code>sent</code>) và Đơn hàng đã hủy (<code>cancel</code>).</li>
+                                            <li>Thời điểm ghi nhận: Ngày đặt hàng (<code>date_order</code>) nằm trong kỳ KPI.</li>
+                                            <li>Doanh số ghi nhận theo doanh số trước thuế (<code>amount_untaxed</code>).</li>
+                                        </ul>
+                                    </li>
+                                    <li class="mt-2"><strong>Dự báo cuối tháng (Forecast):</strong> Ước tính dựa trên tốc độ bán hàng bình quân ngày đã qua nhân với tổng số ngày trong tháng.</li>
+                                </ul>
+                            </div>
+                        </page>
+                        <page string="Ghi chú &amp; Đánh giá" name="notes_page">
+                            <field name="notes" placeholder="Nhập nhận xét, đánh giá của Quản lý Sales hoặc ghi chú cho kỳ này..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_sgt_sales_kpi_search" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.search</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm KPI Sales">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="team_id"/>
+                <field name="period"/>
+                <filter string="KPI của tôi" name="my_kpi" domain="[('user_id', '=', uid)]"/>
+                <filter string="Kỳ hiện tại (Tháng này)" name="current_month"
+                        domain="[('date_from', '&lt;=', context_today().strftime('%Y-%m-%d')), ('date_to', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter string="Năm nay" name="filter_this_year"
+                        domain="[('date_from', '&gt;=', context_today().strftime('%Y-01-01')), ('date_to', '&lt;=', context_today().strftime('%Y-12-31'))]"/>
+                <separator/>
+                <filter string="Chưa đạt (&lt; 100%)" name="unmet" domain="[('is_alert', '=', True), ('state', '!=', 'cancel')]"/>
+                <filter string="Đạt chỉ tiêu (&gt;= 100%)" name="met" domain="[('achievement_rate', '&gt;=', 100.0), ('state', '!=', 'cancel')]"/>
+                <filter string="Vượt chỉ tiêu (&gt; 120%)" name="exceeded" domain="[('achievement_rate', '&gt;', 120.0), ('state', '!=', 'cancel')]"/>
+                <separator/>
+                <filter string="Báo động đỏ (Trễ nặng)" name="pacing_critical" domain="[('pacing_status', '=', 'critical'), ('state', '=', 'confirmed')]"/>
+                <filter string="Chậm tiến độ" name="pacing_behind" domain="[('pacing_status', '=', 'behind'), ('state', '=', 'confirmed')]"/>
+                <filter string="Cần cứu số (Đỏ &amp; Vàng)" name="pacing_need_rescue" domain="[('pacing_status', 'in', ('critical', 'behind')), ('state', '=', 'confirmed')]"/>
+                <separator/>
+                <filter string="Nháp" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Đang thực hiện" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Đã hoàn thành" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter string="Nguồn: CRM Won" name="filter_source_crm" domain="[('kpi_source', '=', 'crm')]"/>
+                <filter string="Nguồn: Đơn hàng" name="filter_source_so" domain="[('kpi_source', '=', 'sale_order')]"/>
+                <group>
+                    <filter string="Nhân viên Sales" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Nhóm Sales" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Nguồn tính doanh số" name="group_kpi_source" context="{'group_by': 'kpi_source'}"/>
+                    <filter string="Nhịp độ tiến độ (Pacing)" name="group_pacing_status" context="{'group_by': 'pacing_status'}"/>
+                    <filter string="Kỳ đánh giá (YYYY-MM)" name="group_period" context="{'group_by': 'period'}"/>
+                    <filter string="Tháng bắt đầu" name="group_month" context="{'group_by': 'date_from:month'}"/>
+                    <filter string="Trạng thái" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Cảnh báo KPI" name="group_alert" context="{'group_by': 'alert_state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_sgt_sales_kpi_pivot" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.pivot</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <pivot string="Phân tích KPI Sales" sample="1">
+                <field name="team_id" type="row"/>
+                <field name="user_id" type="row"/>
+                <field name="date_from" interval="month" type="col"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="target_amount" type="measure"/>
+                <field name="remaining_amount" type="measure"/>
+                <field name="forecast_amount" type="measure"/>
+                <field name="order_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph View chính: Bar chart sắp xếp giảm dần theo doanh số -->
+    <record id="view_sgt_sales_kpi_graph" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.graph</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <graph string="So sánh Chỉ tiêu &amp; Doanh số KPI" type="bar" order="DESC" sample="1">
+                <field name="user_id"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="target_amount" type="measure"/>
+                <field name="forecast_amount" type="measure"/>
+                <field name="remaining_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Graph View 2: Line chart biểu diễn xu hướng theo tháng -->
+    <record id="view_sgt_sales_kpi_graph_line" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.graph.line</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <graph string="Xu hướng Doanh số &amp; Chỉ tiêu qua các tháng" type="line" sample="1">
+                <field name="date_from" interval="month"/>
+                <field name="actual_amount" type="measure"/>
+                <field name="target_amount" type="measure"/>
+                <field name="forecast_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Graph View 3: Pie chart thể hiện cơ cấu đóng góp doanh số -->
+    <record id="view_sgt_sales_kpi_graph_pie" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.graph.pie</field>
+        <field name="model">sgt.sales.kpi</field>
+        <field name="arch" type="xml">
+            <graph string="Tỷ trọng Đóng góp Doanh số theo Nhân viên" type="pie" sample="1">
+                <field name="user_id"/>
+                <field name="actual_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+</odoo>

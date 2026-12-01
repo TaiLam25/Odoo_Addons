@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mm_product_category_user,mm.product.category.user,model_mm_product_category,base.group_user,1,0,0,0
+access_mm_product_category_manager,mm.product.category.manager,model_mm_product_category,base.group_partner_manager,1,1,1,1
+access_mm_product_category_system,mm.product.category.system,model_mm_product_category,base.group_system,1,1,1,1
+access_mm_recommendation_wizard_user,mm.recommendation.wizard.user,model_mm_recommendation_wizard,base.group_user,1,1,1,1
+access_mm_recommendation_line_user,mm.recommendation.line.user,model_mm_recommendation_line,base.group_user,1,1,1,1

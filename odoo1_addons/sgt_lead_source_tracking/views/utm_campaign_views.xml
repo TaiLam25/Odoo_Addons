@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View cho utm.campaign bổ sung Chi phí, CAC & ROI -->
+    <record id="view_utm_campaign_tree_source_tracking" model="ir.ui.view">
+        <field name="name">utm.campaign.tree.source.tracking</field>
+        <field name="model">utm.campaign</field>
+        <field name="arch" type="xml">
+            <list string="Chiến dịch &amp; Chi phí Marketing (CAC / ROI)" editable="bottom">
+                <field name="name"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="cost" widget="monetary" sum="Tổng Chi phí"/>
+                <field name="lead_count" sum="Tổng Leads"/>
+                <field name="won_count" sum="Tổng Won"/>
+                <field name="conversion_rate" widget="progressbar"/>
+                <field name="won_revenue" widget="monetary" sum="Tổng Doanh thu Won"/>
+                <field name="cac" widget="monetary"/>
+                <field name="roi" decoration-success="roi &gt; 0" decoration-danger="roi &lt; 0" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Kế thừa Form View của utm.campaign -->
+    <record id="view_utm_campaign_form_inherit_source_tracking" model="ir.ui.view">
+        <field name="name">utm.campaign.form.inherit.source.tracking</field>
+        <field name="model">utm.campaign</field>
+        <field name="inherit_id" ref="utm.utm_campaign_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Thêm Smart Buttons vào oe_button_box -->
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_view_campaign_leads"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-users">
+                    <field name="lead_count" widget="statinfo" string="Leads"/>
+                </button>
+                <button name="action_view_campaign_won_deals"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-trophy">
+                    <field name="won_count" widget="statinfo" string="Deal Won"/>
+                </button>
+            </xpath>
+
+            <!-- Thêm Group Hiệu quả chiến dịch (CAC & ROI) -->
+            <xpath expr="//group" position="after">
+                <group string="Chi phí &amp; Hiệu quả Đầu tư (CAC / ROI)" name="group_campaign_roi">
+                    <group>
+                        <field name="currency_id" invisible="1"/>
+                        <field name="cost" widget="monetary"/>
+                        <field name="won_revenue" widget="monetary" readonly="1"/>
+                    </group>
+                    <group>
+                        <field name="conversion_rate" widget="progressbar"/>
+                        <field name="cac" widget="monetary" readonly="1"/>
+                        <field name="roi"
+                               widget="badge"
+                               decoration-success="roi &gt; 0"
+                               decoration-danger="roi &lt; 0"
+                               readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Search View cho utm.campaign -->
+    <record id="view_utm_campaign_search_inherit_source_tracking" model="ir.ui.view">
+        <field name="name">utm.campaign.search.inherit.source.tracking</field>
+        <field name="model">utm.campaign</field>
+        <field name="inherit_id" ref="utm.view_utm_campaign_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_inactive']" position="after">
+                <separator/>
+                <filter string="Có chi phí (> 0)" name="filter_has_cost" domain="[('cost', '&gt;', 0)]"/>
+                <filter string="Chưa có chi phí" name="filter_no_cost" domain="['|', ('cost', '=', False), ('cost', '=', 0)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Window Action cho utm.campaign -->
+    <record id="action_utm_campaign_source_tracking" model="ir.actions.act_window">
+        <field name="name">Chiến dịch &amp; Chi phí Marketing (CAC / ROI)</field>
+        <field name="res_model">utm.campaign</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="view_id" ref="view_utm_campaign_tree_source_tracking"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo chiến dịch tiếp thị đầu tiên của bạn!
+            </p>
+            <p>
+                Nhập chi phí chiến dịch để hệ thống tự động tính toán tỷ lệ chuyển đổi, CAC và ROI từ dữ liệu CRM thực tế.
+            </p>
+        </field>
+    </record>
+</odoo>

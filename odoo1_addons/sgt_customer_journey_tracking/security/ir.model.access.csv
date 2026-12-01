@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sgt_customer_journey_event_user,sgt.customer.journey.event.user,model_sgt_customer_journey_event,base.group_user,1,1,1,0
+access_sgt_customer_journey_event_manager,sgt.customer.journey.event.manager,model_sgt_customer_journey_event,sales_team.group_sale_manager,1,1,1,1
+access_sgt_customer_journey_transition_user,sgt.customer.journey.transition.user,model_sgt_customer_journey_transition,base.group_user,1,1,1,0
+access_sgt_customer_journey_transition_manager,sgt.customer.journey.transition.manager,model_sgt_customer_journey_transition,sales_team.group_sale_manager,1,1,1,1

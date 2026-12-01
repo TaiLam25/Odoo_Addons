@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_sgt_quotation_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="sgt_sales_quotation_advanced.report_sgt_quotation_document"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_sgt_quotation_document">
+        <t t-set="colors" t-value="doc.get_brand_colors()"/>
+        <div class="article sgt-quotation-wrap" t-attf-style="font-family: 'Segoe UI', 'DejaVu Sans', Arial, sans-serif; color: #1e293b; font-size: 11px; line-height: 1.45; margin: 0; padding: 5px; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+
+            <!-- TOP BANNER & HEADER -->
+            <table t-attf-style="width: 100%; border-collapse: collapse; margin-bottom: 12px; border-bottom: 3px solid {{ colors['primary'] }}; padding-bottom: 8px;">
+                <tr>
+                    <!-- LOGO & COMPANY INFO -->
+                    <td style="width: 58%; vertical-align: top; padding-right: 15px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 80px; vertical-align: middle; padding-right: 12px;">
+                                    <t t-if="doc.saigontrade_logo_base64">
+                                        <img t-attf-src="data:image/png;base64,{{ doc.saigontrade_logo_base64 }}" style="max-height: 55px; max-width: 120px; object-fit: contain;" alt="SaigonTrade Logo"/>
+                                    </t>
+                                    <t t-elif="doc.company_id.logo">
+                                        <img t-attf-src="data:image/png;base64,{{ doc.company_id.logo.decode('utf-8') }}" style="max-height: 55px; max-width: 120px; object-fit: contain;" alt="Logo"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div t-attf-style="font-weight bold; font-size: 16px; color: {{ colors['primary'] }};">SAIGONTRADE</div>
+                                    </t>
+                                </td>
+                                <td style="vertical-align: middle;">
+                                    <div t-attf-style="font-size: 13px; font-weight: 800; color: {{ colors['primary'] }}; text-transform: uppercase; letter-spacing: 0.5px;">
+                                        CÔNG TY CỔ PHẦN THƯƠNG MẠI SAIGONTRADE
+                                    </div>
+                                    <div style="font-size: 9.5px; color: #64748b; margin-top: 2px;">
+                                        SAIGONTRADE COMMERCIAL JOINT STOCK COMPANY
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="font-size: 10px; color: #475569; margin-top: 6px; line-height: 1.4;">
+                            <div><strong>Trụ sở:</strong> Tòa nhà SaigonTrade, 72 Lê Thánh Tôn, Bến Nghé, Quận 1, TP. Hồ Chí Minh</div>
+                            <div><strong>MST:</strong> 0316898888 &amp;nbsp;|&amp;nbsp; <strong>Hotline:</strong> 1900 6868 - 028 3822 8888</div>
+                            <div><strong>Email:</strong> sales@saigontrade.vn &amp;nbsp;|&amp;nbsp; <strong>Website:</strong> https://saigontrade.vn</div>
+                        </div>
+                    </td>
+
+                    <!-- QUOTATION TITLE & METADATA -->
+                    <td style="width: 42%; vertical-align: top; text-align: right;">
+                        <div t-attf-style="display: inline-block; background-color: {{ colors['badge_bg'] }}; color: {{ colors['badge_text'] }}; border: 1px solid {{ colors['border'] }}; border-radius: 4px; padding: 2px 8px; font-size: 9.5px; font-weight: 700; margin-bottom: 4px;">
+                            <t t-if="doc.customer_segment == 'b2b'">DOANH NGHIỆP B2B</t>
+                            <t t-elif="doc.customer_segment == 'vip'">ĐỐI TÁC CHIẾN LƯỢC / VIP</t>
+                            <t t-elif="doc.customer_segment == 'gov'">KHỐI CƠ QUAN / GIÁO DỤC</t>
+                            <t t-else="">BÁN LẺ / KHÁCH HÀNG CÁ NHÂN</t>
+                        </div>
+                        <div t-attf-style="font-size: 18px; font-weight: 900; color: {{ colors['primary'] }}; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">
+                            BÁO GIÁ THƯƠNG MẠI
+                        </div>
+                        <div style="font-size: 9px; color: #64748b; margin-bottom: 6px; font-style: italic;">
+                            COMMERCIAL SALES QUOTATION
+                        </div>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
+                            <tr>
+                                <td style="text-align: right; color: #64748b; padding: 1.5px 4px;">Số báo giá:</td>
+                                <td t-attf-style="text-align: right; font-weight: 700; color: {{ colors['primary'] }}; padding: 1.5px 0;">
+                                    <span t-field="doc.name"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: right; color: #64748b; padding: 1.5px 4px;">Ngày lập:</td>
+                                <td style="text-align: right; font-weight: 600; padding: 1.5px 0;">
+                                    <span t-field="doc.date_order" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: right; color: #64748b; padding: 1.5px 4px;">Hiệu lực đến:</td>
+                                <td style="text-align: right; font-weight: 600; color: #b91c1c; padding: 1.5px 0;">
+                                    <t t-if="doc.validity_date">
+                                        <span t-field="doc.validity_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                    </t>
+                                    <t t-else="">
+                                        30 ngày kể từ ngày lập
+                                    </t>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="text-align: right; color: #64748b; padding: 1.5px 4px;">Phụ trách báo giá:</td>
+                                <td style="text-align: right; font-weight: 600; padding: 1.5px 0;">
+                                    <span t-if="doc.user_id" t-field="doc.user_id.name"/>
+                                    <span t-else="">Ban Kinh Doanh SGT</span>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- CUSTOMER INFO CARD -->
+            <div t-attf-style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid {{ colors['primary'] }}; border-radius: 4px; padding: 8px 12px; margin-bottom: 12px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 10.5px;">
+                    <tr>
+                        <td style="width: 55%; vertical-align: top; padding-right: 15px;">
+                            <div t-attf-style="font-size: 9.5px; text-transform: uppercase; font-weight: 700; color: {{ colors['primary'] }}; margin-bottom: 3px;">
+                                THÔNG TIN KHÁCH HÀNG / BÊN MUA
+                            </div>
+                            <div style="font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">
+                                <span t-field="doc.partner_id.name"/>
+                            </div>
+                            <div style="color: #475569; line-height: 1.4;">
+                                <strong>Địa chỉ:</strong>
+                                <span t-if="doc.partner_id.contact_address" t-field="doc.partner_id.contact_address"/>
+                                <span t-else="" style="color: #94a3b8; font-style: italic;">Chưa cập nhật địa chỉ</span>
+                            </div>
+                        </td>
+                        <td style="width: 45%; vertical-align: top;">
+                            <div style="font-size: 9.5px; text-transform: uppercase; font-weight: 700; color: #64748b; margin-bottom: 3px;">
+                                THÔNG TIN LIÊN HỆ &amp; THUẾ
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 10px; color: #475569;">
+                                <tr>
+                                    <td style="width: 32%; padding: 1.5px 0; color: #64748b;">Mã số thuế:</td>
+                                    <td style="padding: 1.5px 0; font-weight: 600;">
+                                        <span t-if="doc.partner_id.vat" t-field="doc.partner_id.vat"/>
+                                        <span t-else="" style="color: #94a3b8; font-style: italic;">Không có</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 1.5px 0; color: #64748b;">Điện thoại:</td>
+                                    <td style="padding: 1.5px 0; font-weight: 600;">
+                                        <span t-if="doc.partner_id.phone" t-field="doc.partner_id.phone"/>
+                                        <span t-elif="doc.partner_id.mobile" t-field="doc.partner_id.mobile"/>
+                                        <span t-else="" style="color: #94a3b8; font-style: italic;">Chưa có</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 1.5px 0; color: #64748b;">Email:</td>
+                                    <td style="padding: 1.5px 0; font-weight: 600;">
+                                        <span t-if="doc.partner_id.email" t-field="doc.partner_id.email"/>
+                                        <span t-else="" style="color: #94a3b8; font-style: italic;">Chưa có</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 1.5px 0; color: #64748b;">Người đại diện:</td>
+                                    <td style="padding: 1.5px 0; font-weight: 600;">
+                                        <span t-if="doc.partner_id.child_ids and doc.partner_id.child_ids[0].name" t-out="doc.partner_id.child_ids[0].name"/>
+                                        <span t-else="" t-field="doc.partner_id.name"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- PRODUCT / ORDER LINES TABLE -->
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10px; table-layout: fixed;">
+                <thead>
+                    <tr style="text-align: center; font-weight: 700; height: 32px;">
+                        <th t-attf-style="width: 4%; padding: 6px 3px; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">STT</th>
+                        <t t-if="doc.print_product_image">
+                            <th t-attf-style="width: 9%; padding: 6px 3px; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">Hình ảnh</th>
+                            <th t-attf-style="width: 33%; padding: 6px 6px; text-align: left; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">Tên sản phẩm &amp; Quy cách mô tả</th>
+                        </t>
+                        <t t-else="">
+                            <th t-attf-style="width: 42%; padding: 6px 6px; text-align: left; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">Tên sản phẩm &amp; Quy cách mô tả</th>
+                        </t>
+                        <th t-attf-style="width: 8%; padding: 6px 3px; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">ĐVT</th>
+                        <th t-attf-style="width: 8%; padding: 6px 3px; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">Số lượng</th>
+                        <th t-attf-style="width: 13%; padding: 6px 4px; text-align: right; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">Đơn giá</th>
+                        <th t-attf-style="width: 7%; padding: 6px 2px; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">CK (%)</th>
+                        <th t-attf-style="width: 7%; padding: 6px 2px; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">Thuế</th>
+                        <th t-attf-style="width: 14%; padding: 6px 6px; text-align: right; border: 1px solid {{ colors['primary'] }}; background-color: {{ colors['header_bg'] }}; color: {{ colors['header_text'] }};">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-set="stt" t-value="1"/>
+                    <t t-foreach="doc.order_line" t-as="line">
+                        <t t-if="not line.display_type">
+                            <tr t-attf-style="background-color: {{ '#ffffff' if stt % 2 == 1 else '#f8fafc' }}; page-break-inside: avoid; border-bottom: 1px solid #e2e8f0;">
+                                <!-- STT -->
+                                <td style="text-align: center; vertical-align: middle; padding: 6px 2px; border-left: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; font-weight: 600; color: #64748b;">
+                                    <span t-out="stt"/>
+                                </td>
+
+                                <!-- IMAGE -->
+                                <t t-if="doc.print_product_image">
+                                    <td style="text-align: center; vertical-align: middle; padding: 4px; border-right: 1px solid #e2e8f0;">
+                                        <t t-if="line.product_id and line.product_id.image_128">
+                                            <img t-attf-src="data:image/png;base64,{{ line.product_id.image_128.decode('utf-8') }}" style="max-height: 42px; max-width: 48px; object-fit: contain; border-radius: 3px; border: 1px solid #e2e8f0;" alt="Product"/>
+                                        </t>
+                                        <t t-else="">
+                                            <div style="width: 36px; height: 36px; background-color: #f1f5f9; border-radius: 3px; margin: 0 auto; line-height: 36px; color: #94a3b8; font-size: 8px;">N/A</div>
+                                        </t>
+                                    </td>
+                                </t>
+
+                                <!-- DESCRIPTION -->
+                                <td style="vertical-align: middle; padding: 6px 6px; border-right: 1px solid #e2e8f0;">
+                                    <div style="font-weight: 700; color: #0f172a; font-size: 10.5px;">
+                                        <span t-out="line.product_id.display_name or line.name"/>
+                                    </div>
+                                    <t t-if="line.name and line.name != line.product_id.display_name">
+                                        <div style="font-size: 9px; color: #64748b; margin-top: 2px; white-space: pre-line;">
+                                            <span t-out="line.name"/>
+                                        </div>
+                                    </t>
+                                </td>
+
+                                <!-- UNIT -->
+                                <td style="text-align: center; vertical-align: middle; padding: 6px 3px; border-right: 1px solid #e2e8f0; color: #475569;">
+                                    <span t-field="line.product_uom_id.name"/>
+                                </td>
+
+                                <!-- QTY -->
+                                <td style="text-align: center; vertical-align: middle; padding: 6px 3px; border-right: 1px solid #e2e8f0; font-weight: 700; color: #0f172a;">
+                                    <span t-field="line.product_uom_qty"/>
+                                </td>
+
+                                <!-- UNIT PRICE -->
+                                <td style="text-align: right; vertical-align: middle; padding: 6px 4px; border-right: 1px solid #e2e8f0; color: #334155;">
+                                    <span t-field="line.price_unit" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </td>
+
+                                <!-- DISCOUNT -->
+                                <td style="text-align: center; vertical-align: middle; padding: 6px 2px; border-right: 1px solid #e2e8f0; color: #dc2626; font-weight: 600;">
+                                    <t t-if="line.discount">
+                                        <span t-field="line.discount"/>%
+                                    </t>
+                                    <t t-else="">-</t>
+                                </td>
+
+                                <!-- TAXES -->
+                                <td style="text-align: center; vertical-align: middle; padding: 6px 2px; border-right: 1px solid #e2e8f0; font-size: 9px; color: #64748b;">
+                                    <span t-out="', '.join(map(lambda x: (x.description or x.name), line.tax_ids)) or '-'"/>
+                                </td>
+
+                                <!-- SUBTOTAL -->
+                                <td style="text-align: right; vertical-align: middle; padding: 6px 6px; border-right: 1px solid #e2e8f0; font-weight: 700; color: #0f172a;">
+                                    <span t-field="line.price_subtotal" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </td>
+                            </tr>
+                            <t t-set="stt" t-value="stt + 1"/>
+                        </t>
+
+                        <!-- SECTION HEADER -->
+                        <t t-if="line.display_type == 'line_section'">
+                            <tr style="background-color: #f1f5f9; font-weight: bold; page-break-inside: avoid;">
+                                <td t-att-colspan="9 if doc.print_product_image else 8" t-attf-style="padding: 5px 8px; border: 1px solid #cbd5e1; color: {{ colors['primary'] }}; text-transform: uppercase; font-size: 10px;">
+                                    <span t-field="line.name"/>
+                                </td>
+                            </tr>
+                        </t>
+
+                        <!-- NOTE LINE -->
+                        <t t-if="line.display_type == 'line_note'">
+                            <tr style="font-style: italic; page-break-inside: avoid;">
+                                <td t-att-colspan="9 if doc.print_product_image else 8" style="padding: 4px 8px; border: 1px solid #e2e8f0; color: #64748b; font-size: 9.5px;">
+                                    <span t-field="line.name"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </t>
+                </tbody>
+            </table>
+
+            <!-- TOTALS & FINANCIAL SUMMARY BOX -->
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; page-break-inside: avoid;">
+                <tr>
+                    <!-- LEFT: AMOUNT IN WORDS -->
+                    <td style="width: 56%; vertical-align: top; padding-right: 15px;">
+                        <div t-attf-style="background-color: {{ colors['light_bg'] }}; border: 1px solid {{ colors['border'] }}; border-radius: 4px; padding: 8px 10px; margin-bottom: 8px;">
+                            <div t-attf-style="font-size: 9.5px; font-weight: 700; color: {{ colors['primary'] }}; text-transform: uppercase; margin-bottom: 2px;">
+                                TỔNG SỐ TIỀN BẰNG CHỮ
+                            </div>
+                            <div style="font-size: 11px; font-weight: 700; color: #0f172a; font-style: italic;">
+                                <span t-out="doc.amount_total_words"/>
+                            </div>
+                        </div>
+                        <t t-if="doc.note">
+                            <div style="font-size: 9.5px; color: #475569; background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 4px; padding: 6px 10px;">
+                                <strong>Ghi chú đơn hàng:</strong> <span t-field="doc.note"/>
+                            </div>
+                        </t>
+                    </td>
+
+                    <!-- RIGHT: SUBTOTAL, TAX, TOTAL -->
+                    <td style="width: 44%; vertical-align: top;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 10.5px; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden;">
+                            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+                                <td style="padding: 5px 10px; color: #64748b;">Cộng tiền hàng (Tạm tính):</td>
+                                <td style="padding: 5px 10px; text-align: right; font-weight: 600; color: #0f172a;">
+                                    <span t-field="doc.amount_untaxed" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #e2e8f0; background-color: #ffffff;">
+                                <td style="padding: 5px 10px; color: #64748b;">Tiền thuế GTGT (VAT):</td>
+                                <td style="padding: 5px 10px; text-align: right; font-weight: 600; color: #0f172a;">
+                                    <span t-field="doc.amount_tax" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td t-attf-style="padding: 8px 10px; text-transform: uppercase; font-weight: 800; font-size: 11.5px; background-color: {{ colors['primary'] }}; color: #ffffff;">
+                                    TỔNG CỘNG THANH TOÁN:
+                                </td>
+                                <td t-attf-style="padding: 8px 10px; text-align: right; font-weight: 800; font-size: 12px; background-color: {{ colors['primary'] }}; color: #ffffff;">
+                                    <span t-field="doc.amount_total" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- TERMS, BANKING & QR VERIFICATION -->
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px 12px; margin-bottom: 15px; page-break-inside: avoid;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <!-- TERMS & BANK INFO -->
+                        <td style="width: 72%; vertical-align: top; padding-right: 15px;">
+                            <div t-attf-style="font-size: 10px; font-weight: 800; color: {{ colors['primary'] }}; text-transform: uppercase; margin-bottom: 5px; border-bottom: 1px solid {{ colors['border'] }}; padding-bottom: 2px;">
+                                ĐIỀU KHOẢN THƯƠNG MẠI &amp; THÔNG TIN THANH TOÁN
+                            </div>
+                            <div style="font-size: 9.5px; color: #334155; line-height: 1.45;">
+                                <div style="margin-bottom: 3px;">
+                                    <strong>1. Thanh toán:</strong>
+                                    <span t-field="doc.payment_terms_note"/>
+                                </div>
+                                <div style="margin-bottom: 3px;">
+                                    <strong>2. Giao hàng &amp; Bàn giao:</strong>
+                                    <span t-field="doc.delivery_terms_note"/>
+                                </div>
+                                <div style="margin-bottom: 3px;">
+                                    <strong>3. Bảo hành &amp; Hỗ trợ:</strong>
+                                    <span t-field="doc.warranty_terms_note"/>
+                                </div>
+                                <div style="margin-top: 4px; padding: 4px 6px; background-color: #ffffff; border: 1px solid #cbd5e1; border-radius: 3px;">
+                                    <strong t-attf-style="color: {{ colors['primary'] }};">4. Tài khoản thụ hưởng:</strong>
+                                    <div style="font-weight: 600; color: #0f172a; white-space: pre-line; margin-top: 1px;">
+                                        <span t-field="doc.company_bank_info"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- QR VERIFICATION CODE -->
+                        <td style="width: 28%; vertical-align: middle; text-align: center; border-left: 1px dashed #cbd5e1; padding-left: 10px;">
+                            <div t-attf-style="font-size: 9px; font-weight: 800; color: {{ colors['primary'] }}; text-transform: uppercase; margin-bottom: 4px;">
+                                XÁC THỰC BÁO GIÁ
+                            </div>
+                            <t t-if="doc.quotation_qr_code_data_uri">
+                                <img t-att-src="doc.quotation_qr_code_data_uri" style="width: 95px; height: 95px; border: 1px solid #cbd5e1; padding: 2px; background: #ffffff;" alt="QR Code"/>
+                            </t>
+                            <t t-else="">
+                                <div style="width: 95px; height: 95px; border: 1px dashed #cbd5e1; margin: 0 auto; line-height: 95px; font-size: 8px; color: #94a3b8;">
+                                    QR Tra Cứu
+                                </div>
+                            </t>
+                            <div style="font-size: 8px; color: #64748b; margin-top: 3px; line-height: 1.2;">
+                                Quét mã QR để xác thực &amp; xem chi tiết báo giá online
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- DUAL SIGNATURE BLOCK -->
+            <table style="width: 100%; border-collapse: collapse; page-break-inside: avoid; margin-top: 10px;">
+                <tr>
+                    <!-- CUSTOMER SIGNATURE -->
+                    <td style="width: 50%; vertical-align: top; text-align: center; padding: 0 20px;">
+                        <div style="font-size: 11px; font-weight: 800; color: #0f172a; text-transform: uppercase;">
+                            ĐẠI DIỆN KHÁCH HÀNG
+                        </div>
+                        <div style="font-size: 9px; color: #64748b; font-style: italic; margin-top: 2px;">
+                            (Ký, ghi rõ họ tên và đóng dấu)
+                        </div>
+                        <div style="height: 75px;"></div>
+                        <div style="font-size: 10.5px; font-weight: 700; color: #0f172a; border-top: 1px dotted #cbd5e1; display: inline-block; padding-top: 4px; min-width: 160px;">
+                            <span t-if="doc.partner_id.child_ids and doc.partner_id.child_ids[0].name" t-out="doc.partner_id.child_ids[0].name"/>
+                            <span t-else="" t-field="doc.partner_id.name"/>
+                        </div>
+                    </td>
+
+                    <!-- SAIGONTRADE SIGNATURE -->
+                    <td style="width: 50%; vertical-align: top; text-align: center; padding: 0 20px;">
+                        <div t-attf-style="font-size: 11px; font-weight: 800; color: {{ colors['primary'] }}; text-transform: uppercase;">
+                            ĐẠI DIỆN SAIGONTRADE
+                        </div>
+                        <div style="font-size: 9px; color: #64748b; font-style: italic; margin-top: 2px;">
+                            (Ký điện tử &amp; Đóng dấu xác thực)
+                        </div>
+
+                        <!-- DIGITAL STAMP & SIGNATURE SIMULATION -->
+                        <div style="height: 75px; text-align: center;">
+                            <t t-if="doc.print_stamp_signature">
+                                <div style="display: inline-block; border: 2px dashed #dc2626; border-radius: 8px; padding: 4px 12px; background-color: #fee2e2; margin-top: 8px;">
+                                    <div style="font-size: 8px; font-weight: 900; color: #b91c1c; text-transform: uppercase; letter-spacing: 0.5px;">
+                                        ★ CÔNG TY CP TM SAIGONTRADE ★
+                                    </div>
+                                    <div style="font-size: 10px; font-weight: 900; color: #dc2626; text-transform: uppercase; margin: 1px 0;">
+                                        ĐÃ XÁC THỰC ĐIỆN TỬ
+                                    </div>
+                                    <div style="font-size: 7.5px; color: #991b1b;">
+                                        Mã số thuế: 0316898888
+                                    </div>
+                                </div>
+                            </t>
+                            <t t-else="">
+                                <div style="height: 60px;"></div>
+                            </t>
+                        </div>
+
+                        <div style="font-size: 10.5px; font-weight: 700; color: #0f172a; border-top: 1px dotted #cbd5e1; display: inline-block; padding-top: 4px; min-width: 160px;">
+                            <div style="font-size: 9px; color: #64748b; font-weight: normal; margin-bottom: 2px;">
+                                <span t-field="doc.signatory_title"/>
+                            </div>
+                            <span t-field="doc.signatory_name"/>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- DOCUMENT FOOTER -->
+            <div style="margin-top: 15px; border-top: 1px solid #e2e8f0; padding-top: 5px; font-size: 8.5px; color: #94a3b8; text-align: center;">
+                Báo giá được tạo tự động bởi Hệ thống Quản trị Doanh nghiệp SaigonTrade Odoo ERP • Website: https://saigontrade.vn • Hotline hỗ trợ: 1900 6868
+            </div>
+
+        </div>
+    </template>
+</odoo>

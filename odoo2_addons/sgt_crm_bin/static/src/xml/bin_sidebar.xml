@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="sgt_crm_bin.PipelineKanbanView" t-inherit="sgt_crm_campaign.PipelineKanbanView" t-inherit-mode="extension" owl="1">
+        <xpath expr="//aside" position="inside">
+            <div t-if="!crm002State.collapsed" class="sgt-sidebar-resizer"
+                 t-on-mousedown="(ev) => this.crm002StartResize(ev)"/>
+        </xpath>
+        <xpath expr="//div[hasclass('sgt002-native-section')][1]" position="replace">
+            <button type="button" class="sgt002-native-section sgt002-section-toggle"
+                    t-on-click="() => this.crm002ToggleSection('campaign')">
+                <span class="sgt002-native-name"><t t-esc="crm002State.open['sec_campaign'] !== false ? '▾' : '▸'"/> CRM CAMPAIGN</span>
+            </button>
+        </xpath>
+        <xpath expr="//t[@t-foreach='crm002State.groups']" position="replace">
+            <t t-if="crm002State.open['sec_campaign'] !== false">
+                <t t-foreach="crm002State.groups" t-as="group" t-key="group.key">
+                    <button type="button" class="sgt002-native-parent sgt002-native-has-count" t-on-click="() => this.crm002ToggleGroup(group.key)">
+                        <span class="sgt002-native-name"><t t-esc="crm002State.open[group.key] !== false ? '▾' : '▸'"/> <t t-esc="group.name"/></span>
+                        <span class="sgt002-native-count" t-esc="group.count"/>
+                    </button>
+                    <t t-if="crm002State.open[group.key] !== false">
+                        <t t-foreach="group.funnels" t-as="f" t-key="f.code">
+                            <button type="button" t-att-class="'sgt002-native-item sgt002-native-has-count ' + (this.crm002ActiveCode === f.code ? 'active' : '')"
+                                    t-on-click="() => this.crm002SelectFunnel(f)">
+                                <span class="sgt002-native-name">↳ <t t-esc="f.name"/></span>
+                                <span class="sgt002-native-count" t-esc="f.count"/>
+                            </button>
+                        </t>
+                        <t t-if="!group.funnels.length"><div class="sgt002-native-muted">Chưa có phễu</div></t>
+                    </t>
+                </t>
+            </t>
+        </xpath>
+        <xpath expr="//t[@t-if='crm002State.isAdmin']" position="before">
+            <t t-if="crm002State.binGroup">
+                <button type="button" class="sgt002-native-section sgt002-section-toggle sgt002-native-has-count"
+                        t-on-click="() => this.crm002ToggleSection('bin')">
+                    <span class="sgt002-native-name"><t t-esc="crm002State.open['sec_bin'] !== false ? '▾' : '▸'"/> BIN</span>
+                    <span class="sgt002-native-count" t-esc="crm002State.binGroup.count"/>
+                </button>
+                <t t-if="crm002State.open['sec_bin'] !== false">
+                    <button t-if="crm002State.binGroup.can_restore" type="button"
+                            class="btn btn-primary sgt002-native-btn sgt-bin-bulk-btn"
+                            t-on-click="() => this.crm002OpenBulkRestore()">Restore</button>
+                    <button type="button"
+                            t-att-class="'sgt002-native-item sgt002-native-all sgt002-native-has-count ' + (this.crm002IsBinAll ? 'active' : '')"
+                            t-on-click="() => this.crm002OpenBinAll()">
+                        <span class="sgt002-native-name">All Deals</span>
+                        <span class="sgt002-native-count" t-esc="crm002State.binGroup.count"/>
+                    </button>
+                    <t t-foreach="crm002State.binGroup.subgroups" t-as="sub" t-key="'bin_' + sub.key">
+                        <button type="button" class="sgt002-native-parent sgt002-native-has-count" t-on-click="() => this.crm002ToggleGroup('bin_' + sub.key)">
+                            <span class="sgt002-native-name"><t t-esc="crm002State.open['bin_' + sub.key] !== false ? '▾' : '▸'"/> <t t-esc="sub.name"/></span>
+                            <span class="sgt002-native-count" t-esc="sub.count"/>
+                        </button>
+                        <t t-if="crm002State.open['bin_' + sub.key] !== false">
+                            <t t-foreach="sub.funnels" t-as="bf" t-key="'bin_' + bf.code">
+                                <button type="button" t-att-class="'sgt002-native-item sgt002-native-has-count ' + (this.crm002ActiveBinCode === bf.code ? 'active' : '')"
+                                        t-on-click="() => this.crm002SelectBinFunnel(bf)">
+                                    <span class="sgt002-native-name">↳ <t t-esc="bf.name"/></span>
+                                    <span class="sgt002-native-count" t-esc="bf.count"/>
+                                </button>
+                            </t>
+                            <t t-if="!sub.funnels.length"><div class="sgt002-native-muted">No funnels</div></t>
+                        </t>
+                    </t>
+                </t>
+            </t>
+        </xpath>
+    </t>
+</templates>

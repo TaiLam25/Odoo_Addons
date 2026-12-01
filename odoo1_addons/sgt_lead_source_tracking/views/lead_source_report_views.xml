@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pivot View: Báo cáo Nguồn & Chiến dịch -->
+    <record id="view_crm_lead_source_report_pivot" model="ir.ui.view">
+        <field name="name">crm.lead.source.report.pivot</field>
+        <field name="model">crm.lead.source.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Báo cáo Nguồn &amp; Chiến dịch Lead" sample="1">
+                <field name="source_id" type="row"/>
+                <field name="campaign_id" type="row"/>
+                <field name="date_create" interval="month" type="col"/>
+                <field name="lead_count" type="measure"/>
+                <field name="won_count" type="measure"/>
+                <field name="won_revenue" type="measure"/>
+                <field name="expected_revenue" type="measure"/>
+                <field name="campaign_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Graph View 1: Doanh thu theo Nguồn -->
+    <record id="view_crm_lead_source_report_graph_bar" model="ir.ui.view">
+        <field name="name">crm.lead.source.report.graph.bar</field>
+        <field name="model">crm.lead.source.report</field>
+        <field name="arch" type="xml">
+            <graph string="Doanh thu Won theo Nguồn Khách hàng" type="bar" sample="1">
+                <field name="source_id"/>
+                <field name="won_revenue" type="measure"/>
+                <field name="won_count" type="measure"/>
+                <field name="lead_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Graph View 2: Xu hướng Leads và Won theo thời gian -->
+    <record id="view_crm_lead_source_report_graph_line" model="ir.ui.view">
+        <field name="name">crm.lead.source.report.graph.line</field>
+        <field name="model">crm.lead.source.report</field>
+        <field name="arch" type="xml">
+            <graph string="Xu hướng Leads &amp; Won qua các tháng" type="line" sample="1">
+                <field name="date_create" interval="month"/>
+                <field name="lead_count" type="measure"/>
+                <field name="won_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Graph View 3: Cơ cấu Leads theo Nguồn (Pie) -->
+    <record id="view_crm_lead_source_report_graph_pie" model="ir.ui.view">
+        <field name="name">crm.lead.source.report.graph.pie</field>
+        <field name="model">crm.lead.source.report</field>
+        <field name="arch" type="xml">
+            <graph string="Tỷ trọng Leads theo Nguồn" type="pie" sample="1">
+                <field name="source_id"/>
+                <field name="lead_count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="view_crm_lead_source_report_list" model="ir.ui.view">
+        <field name="name">crm.lead.source.report.list</field>
+        <field name="model">crm.lead.source.report</field>
+        <field name="arch" type="xml">
+            <list string="Chi tiết Phân tích Nguồn &amp; Chiến dịch" create="0" delete="0" edit="0">
+                <field name="name"/>
+                <field name="source_id" widget="badge"/>
+                <field name="campaign_id"/>
+                <field name="medium_id" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="show"/>
+                <field name="stage_id"/>
+                <field name="date_create"/>
+                <field name="expected_revenue" widget="monetary" sum="Tổng DT Dự kiến"/>
+                <field name="won_revenue" widget="monetary" sum="Tổng DT Won"/>
+                <field name="is_won" widget="boolean_toggle"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_crm_lead_source_report_search" model="ir.ui.view">
+        <field name="name">crm.lead.source.report.search</field>
+        <field name="model">crm.lead.source.report</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Báo cáo Nguồn &amp; Chiến dịch">
+                <field name="name"/>
+                <field name="source_id"/>
+                <field name="campaign_id"/>
+                <field name="user_id"/>
+                <field name="team_id"/>
+                <field name="stage_id"/>
+                <separator/>
+                <filter string="Thành công (Won)" name="filter_won" domain="[('is_won', '=', True)]"/>
+                <filter string="Thất bại (Lost)" name="filter_lost" domain="[('is_lost', '=', True)]"/>
+                <separator/>
+                <filter string="Cơ hội của tôi" name="my_leads" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Nguồn Facebook" name="src_fb" domain="[('source_id.name', 'ilike', 'Facebook')]"/>
+                <filter string="Nguồn TikTok" name="src_tt" domain="[('source_id.name', 'ilike', 'TikTok')]"/>
+                <filter string="Nguồn Website" name="src_web" domain="[('source_id.name', 'ilike', 'Website')]"/>
+                <filter string="Nguồn Event" name="src_ev" domain="[('source_id.name', 'ilike', 'Event')]"/>
+                <filter string="Nguồn HubSpot" name="src_hs" domain="[('source_id.name', 'ilike', 'HubSpot')]"/>
+                <filter string="Nguồn Referral" name="src_ref" domain="[('source_id.name', 'ilike', 'Referral')]"/>
+                <group>
+                    <filter string="Nguồn (Source)" name="group_source" context="{'group_by': 'source_id'}"/>
+                    <filter string="Chiến dịch (Campaign)" name="group_campaign" context="{'group_by': 'campaign_id'}"/>
+                    <filter string="Nhân viên kinh doanh" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Nhóm bán hàng" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="Giai đoạn (Stage)" name="group_stage" context="{'group_by': 'stage_id'}"/>
+                    <filter string="Tháng tạo" name="group_month" context="{'group_by': 'date_create:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action Window cho Báo cáo Pivot / Graph -->
+    <record id="action_crm_lead_source_report" model="ir.actions.act_window">
+        <field name="name">Báo cáo Phân tích Nguồn &amp; Chiến dịch</field>
+        <field name="res_model">crm.lead.source.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="view_id" ref="view_crm_lead_source_report_pivot"/>
+        <field name="search_view_id" ref="view_crm_lead_source_report_search"/>
+        <field name="context">{'search_default_group_source': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có dữ liệu báo cáo nguồn khách hàng!
+            </p>
+            <p>
+                Dữ liệu sẽ tự động tổng hợp từ các Lead / Deal thực tế trong CRM gắn với Source và Campaign.
+            </p>
+        </field>
+    </record>
+</odoo>

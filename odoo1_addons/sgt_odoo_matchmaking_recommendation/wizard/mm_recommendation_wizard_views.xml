@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View: Wizard Đề xuất Match Making (Top 10) -->
+    <record id="view_mm_recommendation_wizard_form" model="ir.ui.view">
+        <field name="name">mm.recommendation.wizard.form</field>
+        <field name="model">mm.recommendation.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Đề xuất Match Making (Top 10)">
+                <sheet>
+                    <field name="has_results" invisible="1"/>
+                    <field name="total_results" invisible="1"/>
+
+                    <!-- Banner Thông tin Contact nguồn -->
+                    <div class="alert alert-info border border-info shadow-sm p-3 mb-3 rounded" role="status">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap">
+                            <div>
+                                <h4 class="mb-1 text-primary">
+                                    <i class="fa fa-building-o me-2" title="Contact nguồn"/>
+                                    <field name="partner_id" readonly="1" class="fw-bold text-dark"/>
+                                </h4>
+                                <div class="text-muted small mt-1">
+                                    <span class="me-3">
+                                        <strong>Loại đối tác:</strong> <field name="matchmaking_type" readonly="1"/>
+                                    </span>
+                                    <span class="me-3">
+                                        <strong>Ngành nghề:</strong> <field name="industry_id" readonly="1"/>
+                                    </span>
+                                    <span class="me-3">
+                                        <strong>Quốc gia:</strong> <field name="country_id" readonly="1"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-end mt-2 mt-md-0" invisible="not has_results">
+                                <span class="badge text-bg-primary fs-6 p-2">
+                                    <i class="fa fa-trophy me-1" title="Top kết quả"/>
+                                    Tìm thấy <field name="total_results" readonly="1"/> doanh nghiệp phù hợp
+                                </span>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top small">
+                            <strong>Danh mục sản phẩm:</strong>
+                            <field name="product_category_ids" widget="many2many_tags" readonly="1"/>
+                        </div>
+                    </div>
+
+                    <!-- Thông báo khi không có ứng viên phù hợp (Điểm = 0 hoặc không tìm thấy) -->
+                    <div class="alert alert-warning text-center p-4 shadow-sm rounded" role="alert" invisible="has_results">
+                        <i class="fa fa-exclamation-triangle fa-3x text-warning mb-3 d-block" title="Không có kết quả"/>
+                        <h5>Không tìm thấy doanh nghiệp phù hợp!</h5>
+                        <p class="text-muted mb-0">
+                            Hiện chưa có đối tác nào trong hệ thống đạt điểm tương thích (&gt; 0 điểm).<br/>
+                            Vui lòng kiểm tra và cập nhật thêm thông tin <strong>Danh mục sản phẩm, Ngành nghề, Sự kiện hoặc Loại đối tác (Buyer/Seller)</strong> cho Contact này để nhận đề xuất.
+                        </p>
+                    </div>
+
+                    <!-- Bảng Danh sách Top 10 đề xuất phù hợp nhất -->
+                    <div invisible="not has_results">
+                        <h5 class="text-secondary mb-2">
+                            <i class="fa fa-list-ol me-1" title="Xếp hạng"/> Danh sách Top 10 doanh nghiệp tương thích nhất:
+                        </h5>
+                        <field name="line_ids" readonly="1">
+                            <list string="Kết quả đề xuất" decoration-success="score &gt;= 70" decoration-warning="score &gt;= 40 and score &lt; 70">
+                                <field name="rank" string="Hạng" decoration-bf="1"/>
+                                <field name="partner_id" string="Doanh nghiệp / Contact" decoration-bf="1"/>
+                                <field name="score" string="Điểm (Tối đa 95)" widget="badge" 
+                                       decoration-success="score &gt;= 70" 
+                                       decoration-warning="score &gt;= 40 and score &lt; 70" 
+                                       decoration-info="score &lt; 40"/>
+                                <field name="matchmaking_type" string="Loại"/>
+                                <field name="industry_id" string="Ngành nghề" optional="show"/>
+                                <field name="country_id" string="Quốc gia" optional="show"/>
+                                <field name="product_category_ids" widget="many2many_tags" string="Danh mục sản phẩm" optional="show"/>
+                                <field name="reasons" string="Lý do đề xuất (Matching Reasons)"/>
+                                <button name="action_open_contact" type="object" string="Xem Contact" icon="fa-external-link" class="btn btn-sm btn-outline-secondary" title="Mở Contact"/>
+                                <button name="action_create_matchmaking" type="object" string="Tạo Match Making" icon="fa-handshake-o" class="btn btn-sm btn-primary" title="Tạo hồ sơ Match Making Task 19"/>
+                            </list>
+                        </field>
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Đóng" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

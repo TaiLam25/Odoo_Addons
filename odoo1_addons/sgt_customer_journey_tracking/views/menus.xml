@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Menu Nhóm: Hành trình Khách hàng trong CRM -->
+    <menuitem id="menu_crm_customer_journey_root"
+              name="Hành trình khách hàng"
+              parent="crm.crm_menu_root"
+              sequence="19"/>
+
+    <!-- 2. Menu con 1: Biểu đồ & Phân tích Điểm nghẽn (Mở Biểu đồ Graph trực quan đầu tiên) -->
+    <menuitem id="menu_crm_journey_bottlenecks"
+              name="Biểu đồ &amp; Phân tích Điểm nghẽn"
+              parent="menu_crm_customer_journey_root"
+              action="action_sgt_customer_journey_bottlenecks_only"
+              sequence="1"/>
+
+    <!-- 3. Menu con 2: Báo cáo Chuyển đổi giữa các bước (Transitions) -->
+    <menuitem id="menu_crm_journey_transitions"
+              name="Báo cáo Chuyển đổi (Transitions)"
+              parent="menu_crm_customer_journey_root"
+              action="action_sgt_customer_journey_transition_report"
+              sequence="2"/>
+
+    <!-- 4. Menu con 3: Lịch sử Sự kiện Hành trình (Events Timeline) -->
+    <menuitem id="menu_crm_journey_events"
+              name="Lịch sử sự kiện (Events)"
+              parent="menu_crm_customer_journey_root"
+              action="action_sgt_customer_journey_event"
+              sequence="3"/>
+
+    <!-- 5. Tích hợp vào Báo cáo chung của CRM (crm_menu_report) -->
+    <menuitem id="menu_crm_journey_bottleneck_report_item"
+              name="Phân tích Điểm nghẽn Hành trình"
+              parent="crm.crm_menu_report"
+              action="action_sgt_customer_journey_bottlenecks_only"
+              sequence="25"/>
+
+    <menuitem id="menu_crm_journey_transition_report_item"
+              name="Báo cáo Chuyển đổi Hành trình"
+              parent="crm.crm_menu_report"
+              action="action_sgt_customer_journey_transition_report"
+              sequence="26"/>
+</odoo>

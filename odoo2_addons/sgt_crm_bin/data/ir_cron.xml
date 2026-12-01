@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_sgt_crm_bin_queue" model="ir.cron">
+        <field name="name">CRM-010: Auto-move deals to Bin after 14 days</field>
+        <field name="model_id" ref="model_sgt_crm_bin_queue"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_process_bin_queue()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

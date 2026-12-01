@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================ -->
+    <!-- 1. PHÂN QUYỀN NHÓM NGƯỜI DÙNG                                -->
+    <!-- ============================================================ -->
+    <record id="group_matchmaking_user" model="res.groups">
+        <field name="name">Match Making: Người dùng (User)</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_matchmaking_manager" model="res.groups">
+        <field name="name">Match Making: Quản trị viên (Manager)</field>
+        <field name="implied_ids" eval="[(4, ref('group_matchmaking_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Tự động gán quyền Quản lý Match Making cho nhóm Quản trị hệ thống (System Administrator) -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_matchmaking_manager'))]"/>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- 2. QUY TẮC PHÂN QUYỀN DÒNG (RECORD RULES)                    -->
+    <!-- ============================================================ -->
+
+    <!-- Nhân viên: Chỉ xem hoặc sửa hồ sơ theo phạm vi được cấp -->
+    <!-- (Phụ trách bởi nhân viên, chưa phân công, hoặc do chính nhân viên tạo) -->
+    <record id="rule_mm_lead_user" model="ir.rule">
+        <field name="name">Match Making: Hồ sơ theo phạm vi nhân viên</field>
+        <field name="model_id" ref="model_mm_lead"/>
+        <field name="domain_force">['|', '|', ('user_id', '=', user.id), ('user_id', '=', False), ('create_uid', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('group_matchmaking_user'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="0"/>
+    </record>
+
+    <!-- Quản lý: Có quyền xem và quản lý toàn bộ hồ sơ -->
+    <record id="rule_mm_lead_manager" model="ir.rule">
+        <field name="name">Match Making: Quản lý xem toàn bộ hồ sơ</field>
+        <field name="model_id" ref="model_mm_lead"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_matchmaking_manager'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <!-- Quản trị hệ thống: Toàn quyền truy cập tất cả hồ sơ -->
+    <record id="rule_mm_lead_system" model="ir.rule">
+        <field name="name">Match Making: Quản trị hệ thống xem toàn bộ hồ sơ</field>
+        <field name="model_id" ref="model_mm_lead"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="1"/>
+        <field name="perm_write" eval="1"/>
+        <field name="perm_create" eval="1"/>
+        <field name="perm_unlink" eval="1"/>
+    </record>
+
+    <!-- Quy tắc đa công ty (Multi-Company Global Rule) -->
+    <record id="rule_mm_lead_multi_company" model="ir.rule">
+        <field name="name">Match Making: Đa công ty</field>
+        <field name="model_id" ref="model_mm_lead"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>

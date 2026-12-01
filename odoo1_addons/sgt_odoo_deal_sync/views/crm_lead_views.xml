@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_crm_lead_form_deal_sync" model="ir.ui.view">
+        <field name="name">crm.lead.form.deal.sync</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//header" position="inside">
+                <field name="odoo2_sync_status" invisible="1"/>
+                <button
+                    name="action_sync_to_odoo2"
+                    type="object"
+                    string="Sync Odoo2"
+                    class="btn-primary"
+                    icon="fa-cloud-upload"
+                />
+                <button
+                    name="action_retry_sync"
+                    type="object"
+                    string="Retry"
+                    class="btn-secondary"
+                    icon="fa-refresh"
+                    invisible="odoo2_sync_status != 'error'"
+                />
+            </xpath>
+
+            <!-- Tab Odoo2 Sync (Deal Sync Logs) đã được gỡ bỏ khỏi form CRM Lead theo yêu cầu -->
+
+        </field>
+    </record>
+
+    <record id="view_crm_lead_tree_deal_sync" model="ir.ui.view">
+        <field name="name">crm.lead.tree.deal.sync</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/field[@name='stage_id']" position="after">
+                <field name="x_deal_id" optional="show"/>
+                <field name="odoo2_sync_status" optional="show" widget="badge"
+                       decoration-success="odoo2_sync_status == 'success'"
+                       decoration-danger="odoo2_sync_status == 'error'"
+                       decoration-warning="odoo2_sync_status == 'pending'"
+                       decoration-muted="odoo2_sync_status == 'not_synced'"/>
+                <field name="odoo2_lead_id" optional="hide"/>
+                <field name="odoo2_last_sync" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

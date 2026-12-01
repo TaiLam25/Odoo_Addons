@@ -1,0 +1,61 @@
+/* =====================================================
+   HRM Module - Kanban Card Styles
+   File: hrm/static/src/css/hrm_kanban.css
+   ===================================================== */
+
+/* --- Card container --- */
+.hrm-kanban-card {
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+    border: 2px solid var(--urgency-color, #22c55e) !important;
+    border-radius: 6px;
+    padding: 5px;
+}
+
+.hrm-kanban-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transform: translateY(-1px);
+}
+
+/* --- Card title --- */
+.hrm-kanban-card .hrm-card-title {
+    font-size: 1.1em;
+    color: #1e293b;
+    font-weight: 600;
+}
+
+/* --- Info rows (job, phone, email) --- */
+.hrm-kanban-card .hrm-card-info {
+    margin-top: 4px;
+    color: #475569;
+    font-size: 0.9em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hrm-kanban-card .hrm-card-info i {
+    color: #64748b;
+    width: 14px;
+    text-align: center;
+}
+
+/* --- Days badge row --- */
+.hrm-card-badge-row {
+    margin-top: 10px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* --- Urgency badge --- */
+.hrm-urgency-badge {
+    font-size: 0.78em;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 99px;
+    border-width: 1px;
+    border-style: solid;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    letter-spacing: 0.02em;
+}

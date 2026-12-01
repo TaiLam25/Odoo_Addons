@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_social_log_list" model="ir.ui.view">
+        <field name="name">sgt.social.log.list</field>
+        <field name="model">sgt.social.log</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="create_date"/>
+                <field name="lead_id"/>
+                <field name="social_channel_id"/>
+                <field name="action"/>
+                <field name="user_id"/>
+                <field name="message"/>
+                <field name="result"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_social_log_form" model="ir.ui.view">
+        <field name="name">sgt.social.log.form</field>
+        <field name="model">sgt.social.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="lead_id"/>
+                        <field name="social_channel_id"/>
+                        <field name="action"/>
+                        <field name="user_id"/>
+                    </group>
+
+                    <group>
+                        <field name="message"/>
+                        <field name="result"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_social_log" model="ir.actions.act_window">
+        <field name="name">Social Interaction Logs</field>
+        <field name="res_model">sgt.social.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_social_log"
+        name="Interaction Logs"
+        parent="menu_social_crm_root"
+        action="action_social_log"
+        sequence="20"
+    />
+
+</odoo>

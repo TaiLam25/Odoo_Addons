@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Wizard Form View -->
+    <record id="view_sgt_create_custom_field_wizard_form" model="ir.ui.view">
+        <field name="name">sgt.create.custom.field.wizard.form</field>
+        <field name="model">sgt.create.custom.field.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Tự tạo Custom Field Đồng bộ Odoo 1 &amp; Odoo 2">
+                <sheet>
+                    <div class="alert alert-info" role="alert">
+                        <strong>Hướng dẫn:</strong> Điền tên hiển thị và kiểu dữ liệu bạn muốn thêm. 
+                        Hệ thống sẽ tự động tạo trường trên cả <strong>Odoo 1 (crm.lead)</strong> và <strong>Odoo 2 (res.partner)</strong> 
+                        qua kết nối XML-RPC, đồng thời cấu hình sẵn sàng quy trình đồng bộ tự động.
+                    </div>
+                    <group>
+                        <group string="1. Thông tin trường">
+                            <field name="field_description"/>
+                            <field name="ttype"/>
+                            <field name="required"/>
+                        </group>
+                        <group string="2. Tên kỹ thuật hệ thống">
+                            <field name="field_name"/>
+                            <field name="remote_field_name"/>
+                            <field name="add_to_views"/>
+                        </group>
+                    </group>
+                </sheet>
+                <footer>
+                    <button
+                        name="action_create_custom_field"
+                        string="Tạo Trường Trên Cả Odoo 1 &amp; Odoo 2"
+                        type="object"
+                        class="btn-primary"
+                        icon="fa-plus-circle"
+                    />
+                    <button string="Hủy bỏ" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Wizard Action Window -->
+    <record id="action_sgt_create_custom_field_wizard" model="ir.actions.act_window">
+        <field name="name">Tạo Custom Field Đồng Bộ</field>
+        <field name="res_model">sgt.create.custom.field.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

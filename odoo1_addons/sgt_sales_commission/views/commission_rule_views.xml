@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View: Quy tắc hoa hồng -->
+    <record id="view_sgt_commission_rule_tree" model="ir.ui.view">
+        <field name="name">sgt.commission.rule.list</field>
+        <field name="model">sgt.commission.rule</field>
+        <field name="arch" type="xml">
+            <list string="Quy tắc hoa hồng" sample="1">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="trigger_source"/>
+                <field name="calculation_basis"/>
+                <field name="rule_type"/>
+                <field name="rate" invisible="rule_type == 'tiered'"/>
+                <field name="min_amount"/>
+                <field name="apply_to"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Quy tắc hoa hồng -->
+    <record id="view_sgt_commission_rule_form" model="ir.ui.view">
+        <field name="name">sgt.commission.rule.form</field>
+        <field name="model">sgt.commission.rule</field>
+        <field name="arch" type="xml">
+            <form string="Quy tắc hoa hồng">
+                <sheet>
+                    <widget name="web_ribbon" title="Lưu trữ" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only" string="Tên quy tắc hoa hồng"/>
+                        <h1>
+                            <field name="name" placeholder="Ví dụ: Hoa hồng chuẩn 5% khi thanh toán hóa đơn..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Cấu hình tính toán">
+                            <field name="active" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="trigger_source"/>
+                            <field name="calculation_basis"/>
+                            <field name="rule_type"/>
+                            <field name="rate" invisible="rule_type == 'tiered'"/>
+                            <field name="min_amount"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group string="Phạm vi &amp; Hiệu lực">
+                            <field name="apply_to"/>
+                            <field name="user_ids" widget="many2many_tags" invisible="apply_to != 'user'"/>
+                            <field name="team_ids" widget="many2many_tags" invisible="apply_to != 'team'"/>
+                            <field name="product_ids" widget="many2many_tags" invisible="apply_to != 'product'"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Bậc doanh thu lũy tiến" invisible="rule_type != 'tiered'">
+                            <field name="tier_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="amount_from"/>
+                                    <field name="amount_to"/>
+                                    <field name="rate"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <p class="text-muted mt-2">
+                                * Lưu ý: Hệ thống áp dụng tính <strong>Lũy tiến từng phần</strong> (Marginal Tiers). Doanh thu nằm trong khung bậc nào sẽ nhân với tỷ lệ % của bậc đó.
+                            </p>
+                        </page>
+                        <page string="Mô tả &amp; Hướng dẫn nghiệp vụ">
+                            <field name="description" placeholder="Nhập ghi chú chi tiết về chính sách hoa hồng này..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View: Quy tắc hoa hồng -->
+    <record id="view_sgt_commission_rule_search" model="ir.ui.view">
+        <field name="name">sgt.commission.rule.search</field>
+        <field name="model">sgt.commission.rule</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm quy tắc hoa hồng">
+                <field name="name"/>
+                <field name="trigger_source"/>
+                <field name="apply_to"/>
+                <separator/>
+                <filter string="Đang hoạt động" name="active" domain="[('active', '=', True)]"/>
+                <filter string="Đã lưu trữ" name="inactive" domain="[('active', '=', False)]"/>
+                <separator/>
+                <filter string="Hóa đơn thanh toán" name="trigger_invoice" domain="[('trigger_source', '=', 'invoice_paid')]"/>
+                <filter string="Đơn bán hàng" name="trigger_sale" domain="[('trigger_source', '=', 'sale_confirmed')]"/>
+                <filter string="Deal CRM Won" name="trigger_crm" domain="[('trigger_source', '=', 'crm_won')]"/>
+                <group>
+                    <filter string="Nguồn kích hoạt" name="group_trigger" context="{'group_by': 'trigger_source'}"/>
+                    <filter string="Loại quy tắc" name="group_rule_type" context="{'group_by': 'rule_type'}"/>
+                    <filter string="Phạm vi áp dụng" name="group_apply_to" context="{'group_by': 'apply_to'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action: Quy tắc hoa hồng -->
+    <record id="action_sgt_commission_rule" model="ir.actions.act_window">
+        <field name="name">Quy tắc hoa hồng</field>
+        <field name="res_model">sgt.commission.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sgt_commission_rule_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Thiết lập quy tắc tính hoa hồng Sales đầu tiên!
+            </p>
+            <p>
+                Định nghĩa tỷ lệ cố định hoặc bậc lũy tiến theo doanh thu dựa trên Hóa đơn thanh toán, Đơn bán hàng hoặc Deal CRM Won.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sgt_remote_odoo_user,sgt.remote.odoo user,model_sgt_remote_odoo,base.group_user,1,1,1,1
+access_sgt_sync_custom_field_user,sgt.sync.custom.field user,model_sgt_sync_custom_field,base.group_user,1,1,1,1
+access_sgt_create_custom_field_wizard_user,sgt.create.custom.field.wizard user,model_sgt_create_custom_field_wizard,base.group_user,1,1,1,1

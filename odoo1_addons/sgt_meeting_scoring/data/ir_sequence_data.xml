@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_sgt_meeting_audit" model="ir.sequence">
+            <field name="name">Phiếu Chấm Điểm Cuộc Họp</field>
+            <field name="code">sgt.meeting.audit</field>
+            <field name="prefix">AUD/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+    </data>
+</odoo>

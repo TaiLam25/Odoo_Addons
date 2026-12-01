@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- KANBAN VIEW: Hiển thị badge lý do Lost và thời gian từ lúc vào Lost (cho Đủ dữ liệu) -->
+    <record id="crm_lead_view_kanban_lost_recycle" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.lost.recycle</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="inside">
+                <field name="won_status"/>
+                <field name="lost_reason_id"/>
+                <field name="recycle_time_display"/>
+                <field name="recycle_lost_date"/>
+                <field name="recycle_lost_elapsed_str"/>
+                <field name="is_recycle_ready"/>
+                <field name="stage_before_lost_id"/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/*[1]" position="before">
+                <div t-if="record.stage_before_lost_id.value and record.won_status.raw_value !== 'lost'"
+                     class="d-flex align-items-center gap-1 mb-1">
+                    <span class="badge rounded-pill text-bg-light border text-secondary"
+                          style="font-size: 11px; font-weight: 600; padding: 3px 8px;"
+                          title="Stage trước khi Mark Lost">
+                        <i class="fa fa-history me-1"/>Trước khi Lost: <t t-out="record.stage_before_lost_id.value"/>
+                    </span>
+                </div>
+                <div t-if="record.won_status.raw_value === 'lost' and record.lost_reason_id.value"
+                     class="o_lost_reason_badge d-flex align-items-center gap-1 mb-1 flex-wrap">
+                    <span t-attf-class="badge rounded-pill {{ record.lost_reason_id.value.indexOf('Không') !== -1 ? 'text-bg-secondary' : 'text-bg-info' }}"
+                          style="font-size: 11px; font-weight: 700; padding: 4px 8px;"
+                          title="Lý do Lost">
+                        <i class="fa fa-info-circle me-1"/><t t-out="record.lost_reason_id.value"/>
+                    </span>
+                    <span t-if="record.recycle_lost_elapsed_str.raw_value"
+                          t-attf-class="badge rounded-pill {{ record.is_recycle_ready.raw_value ? 'text-bg-success' : 'text-bg-warning text-dark' }}"
+                          style="font-size: 11px; font-weight: 700; padding: 4px 8px;"
+                          t-attf-title="Thời gian từ lúc vào Lost: {{ record.recycle_time_display.raw_value }}">
+                        <i class="fa fa-clock-o me-1"/>Vào Lost: <t t-out="record.recycle_lost_elapsed_str.raw_value"/>
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- FORM VIEW: Ẩn banner đếm thời gian, hiển thị trường thời gian vào Lost nếu có -->
+    <record id="crm_lead_view_form_lost_recycle" model="ir.ui.view">
+        <field name="name">crm.lead.form.lost.recycle</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lost_reason_id']" position="after">
+                <field name="stage_before_lost_id" readonly="1" invisible="not stage_before_lost_id"/>
+                <field name="recycle_lost_date" string="Thời điểm vào Lost" invisible="1"/>
+                <field name="recycle_time_display" string="Thời gian đã đếm" invisible="1"/>
+                <field name="recycle_lost_elapsed_str" string="Thời gian từ lúc vào Lost" readonly="1"
+                       invisible="won_status != 'lost' or not recycle_lost_elapsed_str"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- TREE VIEW: Hiển thị thời gian vào Lost trong dạng danh sách -->
+    <record id="crm_lead_view_tree_lost_recycle" model="ir.ui.view">
+        <field name="name">crm.lead.tree.lost.recycle</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stage_id']" position="after">
+                <field name="stage_before_lost_id" optional="show"/>
+                <field name="recycle_lost_elapsed_str" string="Vào Lost" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW: Bộ lọc trong Lost cho Đủ dữ liệu và Không đủ dữ liệu nằm gọn trong nhóm Lost -->
+    <record id="crm_lead_view_search_lost_reasons" model="ir.ui.view">
+        <field name="name">crm.lead.search.lost.reasons</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_won_status_lost']" position="after">
+                <filter string="↳ Đủ dữ liệu" name="filter_lost_du_du_lieu"
+                        domain="[('active', '=', False), ('won_status', '=', 'lost'), ('lost_reason_id.name', 'ilike', 'đủ dữ liệu'), ('lost_reason_id.name', 'not ilike', 'không')]"/>
+                <filter string="↳ Không đủ dữ liệu" name="filter_lost_khong_du_du_lieu"
+                        domain="[('active', '=', False), ('won_status', '=', 'lost'), ('lost_reason_id.name', 'ilike', 'không đủ dữ liệu')]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Root Menu HRM on sidebar -->
+    <menuitem
+        id="menu_hrm_root"
+        name="HRM"
+        sequence="50"
+        groups="base.group_user"/>
+
+    <!-- Submenu: Employees -->
+    <menuitem
+        id="menu_hrm_employee"
+        name="Employees"
+        parent="menu_hrm_root"
+        action="action_hrm_employee"
+        sequence="1"/>
+
+    <!-- Action for Stage Configuration -->
+    <record id="action_hrm_stage" model="ir.actions.act_window">
+        <field name="name">Stages</field>
+        <field name="res_model">hrm.stage</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Submenu: Stages -->
+    <menuitem
+        id="menu_hrm_stage"
+        name="Stages"
+        parent="menu_hrm_root"
+        action="action_hrm_stage"
+        sequence="10"/>
+
+    <!-- Configuration parent menu -->
+    <menuitem
+        id="menu_hrm_configuration"
+        name="Configuration"
+        parent="menu_hrm_root"
+        sequence="20"/>
+
+    <!-- Deadline Settings submenu -->
+    <menuitem
+        id="menu_hrm_deadline_config"
+        name="Deadline Settings"
+        parent="menu_hrm_configuration"
+        action="action_hrm_deadline_config"
+        sequence="1"/>
+
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. Alice Johnson (New) -->
+        <record id="hrm_employee_demo_1" model="hrm.employee">
+            <field name="name">Alice Johnson</field>
+            <field name="phone">0912345678</field>
+            <field name="email">alice.johnson@gmail.com</field>
+            <field name="address">Cau Giay, Hanoi</field>
+            <field name="job_position">Python Developer</field>
+            <field name="stage_id" ref="sgt_hrm.hrm_stage_new"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- 2. Bob Smith (Interview Appointment) -->
+        <record id="hrm_employee_demo_2" model="hrm.employee">
+            <field name="name">Bob Smith</field>
+            <field name="phone">0987654321</field>
+            <field name="email">bob.smith@yahoo.com</field>
+            <field name="address">District 1, Ho Chi Minh City</field>
+            <field name="job_position">Marketing Specialist</field>
+            <field name="stage_id" ref="sgt_hrm.hrm_stage_new"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- 3. Charlie Brown (Job Received) -->
+        <record id="hrm_employee_demo_3" model="hrm.employee">
+            <field name="name">Charlie Brown</field>
+            <field name="phone">0905123456</field>
+            <field name="email">charlie.brown@outlook.com</field>
+            <field name="address">Thanh Xuan, Hanoi</field>
+            <field name="job_position">HR Manager</field>
+            <field name="stage_id" ref="sgt_hrm.hrm_stage_new"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- 4. David Lee (Done) -->
+        <record id="hrm_employee_demo_4" model="hrm.employee">
+            <field name="name">David Lee</field>
+            <field name="phone">0948999888</field>
+            <field name="email">david.lee@design.com</field>
+            <field name="address">Hai Chau, Danang</field>
+            <field name="job_position">UI/UX Designer</field>
+            <field name="stage_id" ref="sgt_hrm.hrm_stage_new"/>
+            <field name="active" eval="True"/>
+        </record>
+
+        <!-- 5. Emma Watson (Loss) -->
+        <record id="hrm_employee_demo_5" model="hrm.employee">
+            <field name="name">Emma Watson</field>
+            <field name="phone">0933555777</field>
+            <field name="email">emma.watson@gmail.com</field>
+            <field name="address">District 3, Ho Chi Minh City</field>
+            <field name="job_position">React Native Developer</field>
+            <field name="stage_id" ref="sgt_hrm.hrm_stage_new"/>
+            <field name="loss_reason">Candidate rejected offer due to long commute distance.</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+</odoo>

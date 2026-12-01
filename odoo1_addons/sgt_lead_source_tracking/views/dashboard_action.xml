@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Client Action cho Lead Source Tracking Dashboard -->
+    <record id="action_lead_source_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard Nguồn Khách Hàng</field>
+        <field name="tag">sgt_lead_source_dashboard</field>
+        <field name="target">main</field>
+    </record>
+
+    <!-- Window Action xem Lead theo Nguồn -->
+    <record id="action_crm_lead_by_source" model="ir.actions.act_window">
+        <field name="name">Danh sách Cơ hội theo Nguồn</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="context">{'search_default_group_by_source': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Không có cơ hội nào!
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hrm_cv_scan_form" model="ir.ui.view">
+        <field name="name">hrm.cv.scan.form</field>
+        <field name="model">hrm.cv.scan</field>
+        <field name="arch" type="xml">
+            <form string="CV / HR Document Scan Verification">
+                <header>
+                    <button name="action_scan_cv" string="Scan / Merge Sources" type="object" class="oe_highlight" invisible="state == 'imported'"/>
+                    <button name="action_import_to_hrm" string="Import to HRM" type="object" class="oe_highlight" invisible="state != 'scanned'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scanned,imported"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning mb-3" role="alert" invisible="not is_duplicate">
+                        <strong>Phát hiện trùng lặp:</strong>
+                        <field name="duplicate_reason" readonly="1" class="oe_inline"/>
+                        <span invisible="not duplicate_employee_id">
+                            - Hồ sơ trùng: <field name="duplicate_employee_id" readonly="1" class="oe_inline"/>
+                        </span>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Candidate"/>
+                        <h1><field name="name" placeholder="Candidate Full Name..."/></h1>
+                        <h3><field name="employee_code" placeholder="Employee Code..."/></h3>
+                    </div>
+
+                    <notebook>
+                        <page string="Source Documents" name="source_documents">
+                            <group>
+                                <group string="Legacy / Quick Upload">
+                                    <field name="cv_file" filename="cv_filename" widget="binary"/>
+                                    <field name="cv_filename" invisible="1"/>
+                                    <field name="attachment_ids" widget="many2many_binary"/>
+                                </group>
+                                <group string="Scan Result">
+                                    <field name="scan_engine" readonly="1"/>
+                                    <field name="scan_summary" readonly="1"/>
+                                    <field name="is_duplicate" readonly="1"/>
+                                    <field name="duplicate_reason" readonly="1" invisible="not is_duplicate"/>
+                                    <field name="duplicate_employee_id" readonly="1" invisible="not duplicate_employee_id"/>
+                                    <field name="hrm_employee_id" invisible="not hrm_employee_id"/>
+                                </group>
+                            </group>
+
+                            <separator string="Multi-source documents"/>
+                            <field name="document_ids" nolabel="1" context="{'default_scan_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="document_type"/>
+                                    <field name="priority"/>
+                                    <field name="filename"/>
+                                    <field name="file_data" filename="filename" widget="binary"/>
+                                    <field name="note"/>
+                                    <field name="active"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Core Information" name="core_information">
+                            <group>
+                                <group string="Personal Information">
+                                    <field name="birthday"/>
+                                    <field name="gender"/>
+                                    <field name="school"/>
+                                    <field name="identification_id"/>
+                                    <field name="id_issue_date"/>
+                                    <field name="id_issue_place"/>
+                                </group>
+                                <group string="Contact Details">
+                                    <field name="phone"/>
+                                    <field name="email" widget="email"/>
+                                    <field name="temporary_address"/>
+                                    <field name="permanent_address"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Job Details">
+                                    <field name="department"/>
+                                    <field name="job_position"/>
+                                    <field name="job_title"/>
+                                    <field name="probation_date"/>
+                                    <field name="resignation_date"/>
+                                </group>
+                                <group string="Extracted Summary">
+                                    <field name="skills"/>
+                                    <field name="experience"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Employee Standard" name="employee_standard">
+                            <group>
+                                <group string="Private / Legal">
+                                    <field name="legal_name"/>
+                                    <field name="private_email" widget="email"/>
+                                    <field name="private_phone" widget="phone"/>
+                                    <field name="place_of_birth"/>
+                                    <field name="country_of_birth"/>
+                                    <field name="country_id"/>
+                                    <field name="ssnid"/>
+                                    <field name="passport_id"/>
+                                </group>
+                                <group string="Family / Education">
+                                    <field name="marital"/>
+                                    <field name="spouse_complete_name"/>
+                                    <field name="spouse_birthdate"/>
+                                    <field name="children"/>
+                                    <field name="certificate"/>
+                                    <field name="study_field"/>
+                                    <field name="study_school"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Emergency / Permit">
+                                    <field name="emergency_contact"/>
+                                    <field name="emergency_phone" widget="phone"/>
+                                    <field name="visa_no"/>
+                                    <field name="permit_no"/>
+                                    <field name="visa_expire"/>
+                                    <field name="work_permit_expiration_date"/>
+                                </group>
+                                <group string="Private Address">
+                                    <field name="private_street"/>
+                                    <field name="private_street2"/>
+                                    <field name="private_city"/>
+                                    <field name="private_state_id"/>
+                                    <field name="private_zip"/>
+                                    <field name="private_country_id"/>
+                                    <field name="km_home_work"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="SGT Custom" name="sgt_custom">
+                            <group>
+                                <group string="Employment SGT">
+                                    <field name="x_emp_code"/>
+                                    <field name="x_join_date"/>
+                                    <field name="x_probation_pass_date"/>
+                                    <field name="x_current_status_list"/>
+                                    <field name="x_headcount_list"/>
+                                    <field name="x_leave_date"/>
+                                    <field name="x_ctv_lp_status"/>
+                                    <field name="x_hrd_responsible"/>
+                                </group>
+                                <group string="Personal SGT">
+                                    <field name="x_private_email" widget="email"/>
+                                    <field name="x_hometown"/>
+                                    <field name="x_id_issue_place"/>
+                                    <field name="x_permanent_address"/>
+                                    <field name="x_temporary_address"/>
+                                    <field name="x_tncn_tax_code"/>
+                                    <field name="x_disc"/>
+                                    <field name="x_eq"/>
+                                </group>
+                            </group>
+                            <group>
+                                <group string="Household">
+                                    <field name="x_household_book_no"/>
+                                    <field name="x_household_head_name"/>
+                                    <field name="x_household_head_birthday"/>
+                                    <field name="x_tts_contact_status"/>
+                                </group>
+                                <group string="Emergency Contacts">
+                                    <field name="x_tts_contact1_name"/>
+                                    <field name="x_tts_contact1_relationship"/>
+                                    <field name="x_tts_contact1_sdt" widget="phone"/>
+                                    <field name="x_tts_contact2_name"/>
+                                    <field name="x_tts_contact2_relationship"/>
+                                    <field name="x_tts_contact2_sdt" widget="phone"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Evidence / Conflicts" name="scan_audit">
+                            <group>
+                                <field name="scan_conflicts" readonly="1"/>
+                                <field name="scan_evidence" readonly="1"/>
+                                <field name="scan_raw_json" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_hrm_cv_scan_list" model="ir.ui.view">
+        <field name="name">hrm.cv.scan.list</field>
+        <field name="model">hrm.cv.scan</field>
+        <field name="arch" type="xml">
+            <list string="CV / HR Document Scans">
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="job_position"/>
+                <field name="is_duplicate" widget="badge" decoration-warning="is_duplicate" optional="show"/>
+                <field name="duplicate_reason" optional="show"/>
+                <field name="hrm_employee_id" optional="show"/>
+                <field name="scan_engine" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'imported'" decoration-warning="state == 'scanned'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_hrm_cv_scan_search" model="ir.ui.view">
+        <field name="name">hrm.cv.scan.search</field>
+        <field name="model">hrm.cv.scan</field>
+        <field name="arch" type="xml">
+            <search string="Search CV / HR Document Scans">
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="job_position"/>
+                <filter string="Draft" name="draft" domain="[('state','=','draft')]"/>
+                <filter string="Scanned" name="scanned" domain="[('state','=','scanned')]"/>
+                <filter string="Imported" name="imported" domain="[('state','=','imported')]"/>
+                <separator/>
+                <filter string="Trùng lặp" name="filter_is_duplicate" domain="[('is_duplicate','=',True)]"/>
+                <group>
+                    <filter string="Stage" name="group_by_state" context="{'group_by':'state'}"/>
+                    <filter string="Trùng lặp" name="group_by_duplicate" context="{'group_by':'is_duplicate'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_hrm_cv_scan" model="ir.actions.act_window">
+        <field name="name">CV Scanner</field>
+        <field name="res_model">hrm.cv.scan</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload multiple HR source documents and merge them with Gemini.</p>
+            <p>CV, employee information form, personal history, CCCD, contracts and other documents can be combined into one candidate profile.</p>
+        </field>
+    </record>
+
+    <!-- Server Action: Batch Import into HRM -->
+    <record id="action_server_batch_import_hrm" model="ir.actions.server">
+        <field name="name">Import</field>
+        <field name="model_id" ref="model_hrm_cv_scan"/>
+        <field name="binding_model_id" ref="model_hrm_cv_scan"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+            action = records.action_import_to_hrm()
+        </field>
+    </record>
+</odoo>

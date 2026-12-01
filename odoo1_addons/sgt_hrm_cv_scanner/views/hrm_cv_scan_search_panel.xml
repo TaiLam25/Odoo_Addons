@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hrm_cv_scan_search_inherit_sidebar" model="ir.ui.view">
+        <field name="name">hrm.cv.scan.search.inherit.sidebar</field>
+        <field name="model">hrm.cv.scan</field>
+        <field name="inherit_id" ref="sgt_hrm_cv_scanner.view_hrm_cv_scan_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <searchpanel>
+                    <field name="state" string="Stage" expand="0" select="multi" enable_counters="1"/>
+                </searchpanel>
+            </xpath>
+        </field>
+    </record>
+</odoo>

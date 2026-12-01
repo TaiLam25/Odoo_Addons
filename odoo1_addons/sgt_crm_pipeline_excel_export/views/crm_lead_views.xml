@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- MENU ITEM DƯỚI CRM > BÁO CÁO (REPORTING) -->
+    <menuitem id="menu_crm_pipeline_excel_export_report"
+              name="Xuất Pipeline Ra Excel (XLSX)"
+              parent="crm.crm_menu_report"
+              action="action_crm_pipeline_excel_wizard"
+              sequence="50"/>
+
+    <!-- MENU ITEM DƯỚI CRM > BÁN HÀNG (SALES) -->
+    <menuitem id="menu_crm_pipeline_excel_export_sales"
+              name="Xuất Pipeline Ra Excel"
+              parent="crm.crm_menu_sales"
+              action="action_crm_pipeline_excel_wizard"
+              sequence="30"/>
+</odoo>

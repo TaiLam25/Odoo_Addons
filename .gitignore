@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.env
+.env.*
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

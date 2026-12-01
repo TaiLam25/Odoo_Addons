@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hrm_stage,hrm.stage,model_hrm_stage,base.group_user,1,1,1,1
+access_hrm_employee,hrm.employee,model_hrm_employee,base.group_user,1,1,1,1
+access_hrm_deadline_config_user,hrm.deadline.config.user,model_hrm_deadline_config,base.group_user,1,0,0,0
+access_hrm_deadline_config_manager,hrm.deadline.config.manager,model_hrm_deadline_config,base.group_system,1,1,1,1

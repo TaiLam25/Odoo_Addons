@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- LIST VIEW: Tiêu chí chấm điểm (Odoo 19 dùng list) -->
+    <record id="view_sgt_meeting_criteria_list" model="ir.ui.view">
+        <field name="name">sgt.meeting.criteria.list</field>
+        <field name="model">sgt.meeting.criteria</field>
+        <field name="arch" type="xml">
+            <list string="Danh mục Tiêu chí chấm điểm">
+                <field name="sequence" widget="handle"/>
+                <field name="name" bold="1"/>
+                <field name="code" bold="1"/>
+                <field name="max_score" bold="1"/>
+                <field name="description"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW: Tiêu chí chấm điểm -->
+    <record id="view_sgt_meeting_criteria_form" model="ir.ui.view">
+        <field name="name">sgt.meeting.criteria.form</field>
+        <field name="model">sgt.meeting.criteria</field>
+        <field name="arch" type="xml">
+            <form string="Tiêu chí chấm điểm">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Tên tiêu chí"/>
+                        <h1>
+                            <field name="name" placeholder="Ví dụ: Đồng phục công ty SaigonTrade"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" bold="1"/>
+                            <field name="max_score" bold="1"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Mô tả tiêu chuẩn quy định">
+                        <field name="description" nolabel="1" placeholder="Mô tả chi tiết quy định về trang phục, tác phong, thẻ đeo hoặc background..."/>
+                    </group>
+                    <group string="Chỉ dẫn nhận diện cho AI (AI Prompt)">
+                        <field name="ai_instruction" nolabel="1" placeholder="Hướng dẫn đặc trưng thị giác để AI phân tích hình ảnh..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ACTION: Tiêu chí chấm điểm -->
+    <record id="action_sgt_meeting_criteria" model="ir.actions.act_window">
+        <field name="name">Tiêu chí Chấm điểm</field>
+        <field name="res_model">sgt.meeting.criteria</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p>
+                <b>Chưa có tiêu chí chấm điểm nào.</b>
+            </p>
+            <p>
+                Cấu hình các tiêu chí nhận diện như Đồng phục, Thẻ đeo, Logo công ty, Virtual background.
+            </p>
+        </field>
+    </record>
+</odoo>

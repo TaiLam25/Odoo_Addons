@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- LIST VIEW: Phiếu chấm điểm cuộc họp (Odoo 19 dùng thẻ list) -->
+    <record id="view_sgt_meeting_audit_list" model="ir.ui.view">
+        <field name="name">sgt.meeting.audit.list</field>
+        <field name="model">sgt.meeting.audit</field>
+        <field name="arch" type="xml">
+            <list string="Danh sách Phiếu Chấm Điểm Cuộc Họp">
+                <field name="name" bold="1"/>
+                <field name="meeting_title" bold="1"/>
+                <field name="employee_id" bold="1"/>
+                <field name="participant_count" string="Số nhân sự" optional="show"/>
+                <field name="partner_id" bold="1"/>
+                <field name="meeting_date"/>
+                <field name="total_score" bold="1" sum="Tổng điểm trung bình"/>
+                <field name="grade" bold="1" widget="badge" 
+                       decoration-success="grade in ['excellent', 'pass']" 
+                       decoration-warning="grade == 'warning'" 
+                       decoration-danger="grade == 'violation'"/>
+                <field name="state" widget="badge" 
+                       decoration-info="state == 'draft'" 
+                       decoration-primary="state == 'scoring'" 
+                       decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW: Phiếu chấm điểm cuộc họp tích hợp Nhúng Video và AI Chấm Điểm -->
+    <record id="view_sgt_meeting_audit_form" model="ir.ui.view">
+        <field name="name">sgt.meeting.audit.form</field>
+        <field name="model">sgt.meeting.audit</field>
+        <field name="arch" type="xml">
+            <form string="Phiếu Chấm Điểm Cuộc Họp">
+                <header>
+                    <button name="action_ai_auto_score" 
+                            string="Chấm điểm bằng AI" 
+                            type="object" 
+                            class="btn-primary"/>
+                    <button name="action_fetch_thumbnail" 
+                            string="Trích xuất ảnh từ Video" 
+                            type="object" 
+                            class="btn-secondary"/>
+                    <button name="action_start_scoring" 
+                            string="Bắt đầu chấm điểm" 
+                            type="object" 
+                            class="btn-secondary" 
+                            invisible="state != 'draft'"/>
+                    <button name="action_confirm" 
+                            string="Xác nhận kết quả" 
+                            type="object" 
+                            class="btn-success" 
+                            invisible="state == 'confirmed'"/>
+                    <button name="action_reset_draft" 
+                            string="Về dự thảo" 
+                            type="object" 
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,scoring,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="text-muted">Mã phiếu chấm</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <label for="meeting_title" string="Tiêu đề cuộc họp"/>
+                        <h2>
+                            <field name="meeting_title" placeholder="Ví dụ: B2B Matching SGT x ANTBIO"/>
+                        </h2>
+                    </div>
+
+                    <!-- BANNER CẢNH BÁO KHI KHÔNG CÓ CHỦ THỂ NGƯỜI -->
+                    <div class="alert alert-danger py-2 px-3 mb-3" role="alert" invisible="has_human_subject or state == 'draft'">
+                        <b>CẢNH BÁO XÁC THỰC:</b> Chưa phát hiện chủ thể là người trong khung hình (hiện tại là ảnh tĩnh / slide / logo). Vui lòng chọn khung hình khác hoặc tải ảnh chụp người thật lên để chấm điểm!
+                    </div>
+
+                    <!-- BANNER XÁC THỰC THÀNH CÔNG VÀ ĐỊNH DANH NHÂN SỰ -->
+                    <div class="alert alert-success py-2 px-3 mb-3 d-flex align-items-center justify-content-between" role="status" invisible="not cropped_subject_image">
+                        <div>
+                            <b>ĐÃ QUÉT &amp; CẮT CHỦ THỂ THÀNH CÔNG:</b> Hệ thống đã tự động định vị và cắt khung hình cận cảnh của nhân viên SaigonTrade cần chấm điểm.
+                        </div>
+                        <span class="badge bg-success">CHỦ THỂ: ĐÃ TRÍCH XUẤT</span>
+                    </div>
+
+                    <!-- BANNER THÔNG BÁO SỐ LƯỢNG NHÂN SỰ QUÉT ĐƯỢC (1 HOẶC NHIỀU NHÂN VIÊN) -->
+                    <div class="alert alert-info py-2 px-3 mb-3 d-flex align-items-center justify-content-between" role="status" invisible="participant_count &lt;= 1">
+                        <div>
+                            <b>ĐA NHÂN SỰ SAIGONTRADE:</b> Cuộc họp này có <b><field name="participant_count" readonly="1"/></b> nhân viên SaigonTrade cùng tham gia. AI đã tự động quét và chấm điểm độc lập cho từng nhân sự!
+                        </div>
+                        <span class="badge bg-primary">QUÉT ĐA NHÂN SỰ</span>
+                    </div>
+
+                    <!-- THÔNG TIN TỔNG QUAN VÀ ĐIỂM SỐ -->
+                    <group>
+                        <group string="Thông tin cuộc họp">
+                            <field name="meeting_date"/>
+                            <field name="employee_id" bold="1" placeholder="AI tự động nhận diện từ ảnh hoặc chọn nhân viên..."/>
+                            <field name="staff_id" invisible="1"/>
+                            <field name="partner_id" bold="1"/>
+                            <field name="lead_id"/>
+                            <field name="calendar_event_id"/>
+                            <field name="has_human_subject" invisible="1"/>
+                            <field name="has_cropped_subject" invisible="1"/>
+                            <field name="detected_faces_count" invisible="1"/>
+                            <field name="participant_count" invisible="1"/>
+                            <field name="is_staff_identified" invisible="1"/>
+                            <field name="identification_method" bold="1"/>
+                            <field name="identification_detail" bold="1"/>
+                        </group>
+                        <group string="Kết quả đánh giá tác phong">
+                            <field name="total_score" bold="1"/>
+                            <field name="grade" bold="1" widget="badge" 
+                                   decoration-success="grade in ['excellent', 'pass']" 
+                                   decoration-warning="grade == 'warning'" 
+                                   decoration-danger="grade == 'violation'"/>
+                            <field name="auditor_id"/>
+                        </group>
+                    </group>
+
+                    <!-- KHU VỰC NHÚNG VIDEO VÀ ẢNH CHỨNG CỨ TOÀN CẢNH -->
+                    <group string="Video cuộc họp và Bằng chứng toàn cảnh">
+                        <field name="video_url" placeholder="Nhập đường dẫn YouTube (ví dụ: https://youtu.be/WjeUjwsmKck) hoặc link Google Drive / Meet"/>
+                    </group>
+
+                    <div class="row mb-3">
+                        <div class="col-12 col-lg-7">
+                            <div class="card p-2 shadow-sm">
+                                <b class="mb-2">Khung phát Video trực tiếp (Chuẩn 16:9):</b>
+                                <field name="video_embed_html" widget="html" readonly="1" nolabel="1"/>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-5">
+                            <div class="card p-2 shadow-sm text-center">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <b>Ảnh chụp toàn cảnh cuộc họp:</b>
+                                    <span class="badge bg-secondary">Ảnh gốc / Snapshot</span>
+                                </div>
+                                <field name="snapshot_image" widget="image" style="aspect-ratio: 16/9; width: 100%; object-fit: contain; border-radius: 6px;"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <!-- TAB 1: KHUNG HÌNH CHỦ THỂ (HIỂN THỊ ĐỦ TẤT CẢ NHÂN SỰ SAIGONTRADE) -->
+                        <page string="Khung Hình Chủ Thể (Subject Focus)" name="subject_crop_tab">
+                            <field name="cropped_subject_image" invisible="1"/>
+                            <field name="subject_cards_html" widget="html" readonly="1" nolabel="1"/>
+                        </page>
+
+                        <!-- TAB 2: TẤT CẢ NHÂN SỰ THAM GIA CUỘC HỌP (1 HOẶC NHIỀU NHÂN VIÊN) -->
+                        <page string="Tất Cả Nhân Sự Tham Gia (1 Hoặc Nhiều)" name="participants_tab" invisible="participant_count == 0">
+                            <div class="p-2 mb-2 d-flex justify-content-between align-items-center bg-light rounded">
+                                <div>
+                                    <b>DANH SÁCH NHÂN SỰ SAIGONTRADE ĐÃ QUÉT TRONG CUỘC HỌP:</b>
+                                    <span class="text-muted ms-2">(Hỗ trợ phát hiện và đánh giá độc lập 1 hoặc nhiều nhân sự cùng tham gia)</span>
+                                </div>
+                                <span class="badge bg-secondary">Tổng số: <field name="participant_count" readonly="1"/> nhân sự</span>
+                            </div>
+                            <field name="participant_ids" readonly="1">
+                                <list decoration-success="grade in ['excellent', 'pass']" 
+                                      decoration-warning="grade == 'warning'" 
+                                      decoration-danger="grade == 'violation'">
+                                    <field name="cropped_image" widget="image" string="Khung hình ô video" options="{'size': [70, 70]}"/>
+                                    <field name="employee_id" bold="1" string="Nhân viên"/>
+                                    <field name="matched_name" string="Tên Google Meet"/>
+                                    <field name="camera_time" string="Thời điểm bật cam" optional="show"/>
+                                    <field name="has_polo" widget="boolean_toggle" string="Áo Polo đỏ"/>
+                                    <field name="has_badge" widget="boolean_toggle" string="Thẻ đeo"/>
+                                    <field name="has_logo" widget="boolean_toggle" string="Logo SGT"/>
+                                    <field name="has_background" widget="boolean_toggle" string="Virtual BG"/>
+                                    <field name="total_score" bold="1" string="Điểm đạt"/>
+                                    <field name="grade" widget="badge" string="Xếp loại"
+                                           decoration-success="grade in ['excellent', 'pass']" 
+                                           decoration-warning="grade == 'warning'" 
+                                           decoration-danger="grade == 'violation'"/>
+                                    <field name="notes" string="Nhận xét chi tiết"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Bảng Chấm Điểm 4 Tiêu Chí" name="criteria_lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="name" bold="1" string="Tiêu chí đánh giá"/>
+                                    <field name="criteria_code" column_invisible="1"/>
+                                    <field name="max_score" bold="1" string="Điểm tối đa"/>
+                                    <field name="is_passed" widget="boolean_toggle" string="Đạt chuẩn"/>
+                                    <field name="score" bold="1" string="Điểm đạt"/>
+                                    <field name="notes" string="Nhận xét / Chi tiết nhận diện"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page string="Đánh Giá Tổng Quan Từ AI" name="ai_summary_page">
+                            <group>
+                                <field name="ai_summary" nolabel="1" readonly="1" 
+                                       placeholder="Bấm nút 'Chấm điểm bằng AI' ở trên để hệ thống tự động phân tích và đưa ra đánh giá tác phong..."/>
+                            </group>
+                        </page>
+
+                        <page string="Quy Chuẩn Nhận Diện Mẫu (Standards)" name="reference_standards">
+                            <div class="p-3 bg-light rounded">
+                                <h4 class="fw-bold mb-3">QUY ĐỊNH TÁC PHONG CHUẨN MỰC SAIGONTRADE:</h4>
+                                <ol class="ps-3">
+                                    <li class="mb-2">
+                                        <b>Đồng phục công ty (25 điểm):</b> Bắt buộc mặc áo polo màu đỏ SaigonTrade có phối sọc trắng ở cổ và bo tay, logo thêu màu trắng ở ngực trái.
+                                    </li>
+                                    <li class="mb-2">
+                                        <b>Thẻ đeo nhân viên (25 điểm):</b> Bắt buộc đeo dây thẻ đỏ SaigonTrade và phôi thẻ nhân viên có in logo SGT hiển thị rõ trước ngực.
+                                    </li>
+                                    <li class="mb-2">
+                                        <b>Logo công ty (25 điểm):</b> Logo SaigonTrade phải hiển thị rõ nét trên màn hình cuộc họp.
+                                    </li>
+                                    <li class="mb-2">
+                                        <b>Background công ty (25 điểm):</b> Bắt buộc sử dụng hình nền ảo (Virtual Background) tone màu đỏ nhận diện thương hiệu SaigonTrade có hình ảnh biểu tượng TP.HCM (Landmark 81, Bitexco) và logo SGT.
+                                    </li>
+                                </ol>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- GRAPH VIEW: Biểu đồ phân bổ điểm số tác phong theo nhân viên -->
+    <record id="view_sgt_meeting_audit_graph" model="ir.ui.view">
+        <field name="name">sgt.meeting.audit.graph</field>
+        <field name="model">sgt.meeting.audit</field>
+        <field name="arch" type="xml">
+            <graph string="Thống kê Điểm Tác phong Cuộc họp" type="bar">
+                <field name="staff_id"/>
+                <field name="total_score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- PIVOT VIEW: Báo cáo ma trận Nhân viên x Xếp loại x Điểm số -->
+    <record id="view_sgt_meeting_audit_pivot" model="ir.ui.view">
+        <field name="name">sgt.meeting.audit.pivot</field>
+        <field name="model">sgt.meeting.audit</field>
+        <field name="arch" type="xml">
+            <pivot string="Báo cáo Tác phong Cuộc họp B2B">
+                <field name="staff_id" type="row"/>
+                <field name="grade" type="col"/>
+                <field name="total_score" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW: Bộ lọc và Gom nhóm -->
+    <record id="view_sgt_meeting_audit_search" model="ir.ui.view">
+        <field name="name">sgt.meeting.audit.search</field>
+        <field name="model">sgt.meeting.audit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="meeting_title"/>
+                <field name="staff_id"/>
+                <field name="partner_id"/>
+                
+                <separator/>
+                <filter string="Đạt chuẩn (>= 75đ)" name="filter_passed" domain="[('grade', 'in', ['excellent', 'pass'])]"/>
+                <filter string="Cần cải thiện / Vi phạm" name="filter_failed" domain="[('grade', 'in', ['warning', 'violation'])]"/>
+                
+                <separator/>
+                <filter string="Đã duyệt" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Chưa duyệt" name="filter_not_confirmed" domain="[('state', '!=', 'confirmed')]"/>
+
+                <group>
+                    <filter string="Nhân sự phụ trách" name="group_by_staff" context="{'group_by': 'staff_id'}"/>
+                    <filter string="Xếp loại tác phong" name="group_by_grade" context="{'group_by': 'grade'}"/>
+                    <filter string="Trạng thái" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Tháng họp" name="group_by_month" context="{'group_by': 'meeting_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION: Quản lý Phiếu Chấm Điểm Cuộc Họp -->
+    <record id="action_sgt_meeting_audit" model="ir.actions.act_window">
+        <field name="name">Chấm Điểm Cuộc Họp B2B</field>
+        <field name="res_model">sgt.meeting.audit</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="search_view_id" ref="view_sgt_meeting_audit_search"/>
+        <field name="context">{
+            'search_default_group_by_staff': 0,
+        }</field>
+        <field name="help" type="html">
+            <p>
+                <b>Chưa có buổi họp nào được chấm điểm tác phong.</b>
+            </p>
+            <p>
+                Bấm nút Tạo để nhập đường dẫn video cuộc họp và bắt đầu chấm điểm các tiêu chí: Đồng phục, Thẻ đeo, Logo, Background.
+            </p>
+        </field>
+    </record>
+</odoo>

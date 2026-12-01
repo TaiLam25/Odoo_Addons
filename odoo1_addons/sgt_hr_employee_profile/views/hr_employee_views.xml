@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_sgt_hr_profile" model="ir.ui.view">
+        <field name="name">hr.employee.form.sgt.hr.profile</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="priority">60</field>
+        <field name="arch" type="xml">
+
+            <!-- =============================================================
+                 WORK TAB
+                 SGT HR is placed immediately after the standard Work Location
+                 group, matching the supplied layout.
+                 ============================================================= -->
+            <xpath expr="//page[@name='work_information']//group[field[@name='work_location_id']]" position="after">
+                <group string="SGT HR" name="sgt_hr_employee_group">
+                    <field name="x_emp_code" string="Mã NV"/>
+                    <field name="x_join_date" string="Ngày vào"/>
+                    <field name="x_probation_pass_date" string="Ngày pass thử việc"/>
+                    <field name="x_current_status_list" string="Trạng thái hiện tại"/>
+                    <field name="x_headcount_list" string="Headcount"/>
+                    <field name="x_leave_date" string="Ngày thôi việc (SGT)"/>
+                    <field name="x_ctv_lp_status" string="Trạng thái CTV LP"/>
+                </group>
+            </xpath>
+
+            <!-- =============================================================
+                 PERSONAL TAB - PRIVATE CONTACT
+                 ============================================================= -->
+            <xpath expr="//page[@name='personal_information']//group[field[@name='private_email']]/field[@name='private_phone']" position="after">
+                <field name="x_private_email" string="Email cá nhân (SGT)"/>
+            </xpath>
+
+            <!-- PERSONAL INFORMATION -->
+            <xpath expr="//page[@name='personal_information']//group[@name='hr_birth_group']" position="inside">
+                <field name="x_hometown" string="Quê quán (SGT)"/>
+                <field name="x_id_issue_place" string="Nơi cấp CMND/CCCD (SGT)"/>
+            </xpath>
+
+            <!-- EMERGENCY CONTACT / TTS -->
+            <xpath expr="//page[@name='personal_information']//group[field[@name='emergency_contact']]" position="inside">
+                <field name="x_tts_contact_status" string="TTS trạng thái liên hệ phụ huynh"/>
+                <field name="x_tts_contact1_name" string="Người liên hệ 1"/>
+                <field name="x_tts_contact1_relationship" string="Mối quan hệ 1"/>
+                <field name="x_tts_contact1_sdt" string="SĐT 1" widget="phone"/>
+                <field name="x_tts_contact2_name" string="Người liên hệ 2"/>
+                <field name="x_tts_contact2_relationship" string="Mối quan hệ 2"/>
+                <field name="x_tts_contact2_sdt" string="SĐT 2" widget="phone"/>
+            </xpath>
+
+            <!-- LOCATION -->
+            <xpath expr="//page[@name='personal_information']//group[@name='hr_location_group']" position="inside">
+                <field name="x_permanent_address" string="Địa chỉ thường trú (SGT)"/>
+                <field name="x_temporary_address" string="Địa chỉ tạm trú (SGT)"/>
+            </xpath>
+
+            <!-- FAMILY -->
+            <xpath expr="//page[@name='personal_information']//group[@name='hr_family_group']" position="inside">
+                <field name="x_household_book_no" string="Sổ hộ khẩu (SGT)"/>
+                <field name="x_household_head_name" string="Chủ hộ (SGT)"/>
+                <field name="x_household_head_birthday" string="Sinh nhật chủ hộ (SGT)"/>
+            </xpath>
+
+            <!-- EDUCATION -->
+            <xpath expr="//page[@name='personal_information']//group[@name='hr_education_group']" position="inside">
+                <field name="x_tncn_tax_code" string="Mã số thuế TNCN (SGT)"/>
+                <field name="x_disc" string="DISC (SGT)"/>
+                <field name="x_eq" string="EQ (SGT)"/>
+            </xpath>
+
+            <!-- =============================================================
+                 DOCUMENTS
+                 Hide the two standard Odoo document fields to reproduce the
+                 supplied SGT document block, then append the custom files.
+                 ============================================================= -->
+            <!-- Odoo 19 installations do not consistently expose the legacy
+                 id_card / driving_license nodes in hr.view_employee_form.
+                 Do not target those optional nodes: a missing xpath prevents
+                 the whole addon from installing. The SGT document block is
+                 appended to the stable hr_document_group below instead. -->
+            <xpath expr="//page[@name='personal_information']//group[@name='hr_document_group']" position="inside">
+                <field name="x_doc_employee_info_files" widget="many2many_binary" string="Phiếu thông tin nhân viên (2 mặt)"/>
+                <field name="x_doc_cv_files" widget="many2many_binary" string="CV"/>
+                <field name="x_doc_cccd_files" widget="many2many_binary" string="CCCD (2 mặt)"/>
+                <field name="x_doc_student_card_files" widget="many2many_binary" string="Thẻ sinh viên"/>
+                <field name="x_doc_syll_files" widget="many2many_binary" string="Sơ yếu lý lịch (2 mặt)"/>
+                <field name="x_doc_handover_minutes_files" widget="many2many_binary" string="Biên Bản bàn giao hồ sơ"/>
+                <field name="x_doc_intern_contract_files" widget="many2many_binary" string="Hợp đồng học việc (2 mặt)"/>
+                <field name="x_doc_asset_request_files" widget="many2many_binary" string="Phiếu yêu cầu tài sản"/>
+                <field name="x_doc_asset_grant_files" widget="many2many_binary" string="Phiếu cấp tài sản"/>
+                <field name="x_doc_nda_files" widget="many2many_binary" string="Thỏa thuận bảo mật thông tin (2 mặt)"/>
+            </xpath>
+
+            <!-- Keep the right cell of the Documents row empty, so the portrait
+                 block starts on the left of the next row like in the screenshot. -->
+            <xpath expr="//page[@name='personal_information']//group[@name='hr_document_group']" position="after">
+                <group name="sgt_hr_document_spacer"/>
+                <group string="HÌNH CHÂN DUNG" name="sgt_hr_portrait_group">
+                    <field name="x_portrait_image_name" invisible="1"/>
+                    <field name="x_portrait_image"
+                           string="Hình chân dung"
+                           widget="image"
+                           filename="x_portrait_image_name"
+                           class="oe_avatar"
+                           options="{'preview_image': 'x_portrait_image', 'zoom': true}"/>
+                    <field name="x_portrait_photos"
+                           string="Hình chân dung (nhiều ảnh)"
+                           widget="many2many_binary"/>
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

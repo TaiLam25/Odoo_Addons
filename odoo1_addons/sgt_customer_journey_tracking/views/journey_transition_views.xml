@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Graph View: Biểu đồ Thời gian Trung bình & Bottleneck (Sắp xếp giảm dần, điểm nghẽn đứng đầu) -->
+    <record id="view_sgt_customer_journey_transition_graph" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.transition.graph</field>
+        <field name="model">sgt.customer.journey.transition</field>
+        <field name="arch" type="xml">
+            <graph string="Phân tích Điểm nghẽn (Bottlenecks) &amp; Thời gian Chuyển đổi" type="bar" sample="1" order="desc">
+                <field name="transition_type"/>
+                <field name="duration_days" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- 2. Pivot View: Báo cáo Ma trận Thời gian Chuyển đổi -->
+    <record id="view_sgt_customer_journey_transition_pivot" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.transition.pivot</field>
+        <field name="model">sgt.customer.journey.transition</field>
+        <field name="arch" type="xml">
+            <pivot string="Báo cáo Ma trận Thời gian Chuyển đổi &amp; Bottleneck" sample="1">
+                <field name="transition_type" type="row"/>
+                <field name="duration_days" type="measure"/>
+                <field name="duration_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- 3. List View: Danh sách Chuyển đổi với làm nổi bật Điểm nghẽn (Màu đỏ & In đậm) -->
+    <record id="view_sgt_customer_journey_transition_list" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.transition.list</field>
+        <field name="model">sgt.customer.journey.transition</field>
+        <field name="arch" type="xml">
+            <list string="Chi tiết Chuyển đổi Bước Hành trình" 
+                  default_order="is_bottleneck desc, duration_days desc, start_datetime desc"
+                  decoration-danger="is_bottleneck"
+                  decoration-bf="is_bottleneck">
+                <field name="customer_id"/>
+                <field name="transition_type" widget="badge"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <field name="duration_days" string="Thời gian (Ngày)" widget="badge"
+                       decoration-danger="is_bottleneck"
+                       decoration-warning="duration_days &gt; 10 and not is_bottleneck"
+                       decoration-muted="duration_days &lt;= 10"/>
+                <field name="duration_hours" string="Thời gian (Giờ)" optional="show"/>
+                <field name="is_bottleneck" string="Điểm nghẽn (Bottleneck)" widget="boolean"/>
+                <field name="lead_id" optional="show"/>
+                <field name="order_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 4. Kanban View: Hiển thị trực quan theo thẻ chuyển đổi -->
+    <record id="view_sgt_customer_journey_transition_kanban" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.transition.kanban</field>
+        <field name="model">sgt.customer.journey.transition</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="transition_type" sample="1" quick_create="false">
+                <field name="id"/>
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="transition_type"/>
+                <field name="duration_days"/>
+                <field name="duration_hours"/>
+                <field name="is_bottleneck"/>
+                <field name="start_datetime"/>
+                <field name="end_datetime"/>
+                <templates>
+                    <t t-name="card">
+                        <div t-attf-class="p-2 rounded #{record.is_bottleneck.raw_value ? 'border border-2 border-danger bg-danger-subtle' : ''}">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span t-attf-class="badge #{record.is_bottleneck.raw_value ? 'bg-danger text-white' : 'bg-secondary text-white'}">
+                                    <t t-if="record.is_bottleneck.raw_value"><i class="fa fa-fire text-white me-1" title="Điểm nghẽn"/>ĐIỂM NGHẼN</t>
+                                    <t t-else="">Bình thường</t>
+                                </span>
+                                <span class="fs-6 fw-bold text-primary">
+                                    <field name="duration_days"/> ngày
+                                </span>
+                            </div>
+                            <div class="fw-bold fs-6 text-truncate mb-1">
+                                <field name="customer_id"/>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                <i class="fa fa-clock-o me-1" title="Thời lượng"/>Thời lượng: <field name="duration_hours"/> giờ
+                            </div>
+                            <footer class="d-flex justify-content-between small text-muted border-top pt-2 mt-1">
+                                <span><field name="start_datetime"/></span>
+                                <span><i class="fa fa-arrow-right text-muted mx-1" title="Sang"/></span>
+                                <span><field name="end_datetime"/></span>
+                            </footer>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- 5. Form View: Chi tiết 1 bản ghi Chuyển đổi kèm Cảnh báo Banner nổi bật -->
+    <record id="view_sgt_customer_journey_transition_form" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.transition.form</field>
+        <field name="model">sgt.customer.journey.transition</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết Mốc Chuyển đổi Hành trình">
+                <sheet>
+                    <!-- Banner cảnh báo Điểm nghẽn lớn, nổi bật trên đầu Form -->
+                    <div class="alert alert-danger d-flex align-items-center mb-3 p-3 rounded border border-danger" role="alert" invisible="not is_bottleneck">
+                        <i class="fa fa-fire fa-3x text-danger me-3" title="Điểm nghẽn"/>
+                        <div>
+                            <strong class="d-block fs-5 text-danger"><i class="fa fa-exclamation-triangle text-danger me-2" title="Cảnh báo"/>ĐÂY LÀ ĐIỂM NGHẼN (BOTTLENECK) CỦA HỆ THỐNG!</strong>
+                            <span class="text-muted">Giai đoạn chuyển đổi này có thời gian chờ trung bình kéo dài nhất trong toàn bộ quy trình hành trình khách hàng. Cần tối ưu và ưu tiên thúc đẩy.</span>
+                        </div>
+                    </div>
+
+                    <div class="oe_title">
+                        <label for="name" string="Tên Chuyển đổi"/>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Thông tin Bước Chuyển đổi">
+                            <field name="customer_id"/>
+                            <field name="transition_type" widget="badge"/>
+                            <field name="from_stage"/>
+                            <field name="to_stage"/>
+                            <field name="is_bottleneck" string="Điểm nghẽn (Bottleneck)" widget="boolean" readonly="1"/>
+                        </group>
+                        <group string="Thời gian &amp; Thời lượng">
+                            <field name="start_datetime"/>
+                            <field name="end_datetime"/>
+                            <field name="duration_days" string="Thời gian (Ngày)"/>
+                            <field name="duration_hours" string="Thời gian (Giờ)"/>
+                            <field name="lead_id" invisible="not lead_id"/>
+                            <field name="order_id" invisible="not order_id"/>
+                        </group>
+                    </group>
+                    <group string="Liên kết Sự kiện Gốc">
+                        <field name="from_event_id"/>
+                        <field name="to_event_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- 6. Search View Chuyển đổi & Bottleneck -->
+    <record id="view_sgt_customer_journey_transition_search" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.transition.search</field>
+        <field name="model">sgt.customer.journey.transition</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Chuyển đổi &amp; Bottleneck">
+                <field name="customer_id" string="Khách hàng"/>
+                <field name="transition_type" string="Bước chuyển đổi"/>
+                <field name="lead_id" string="Lead / Deal"/>
+                <field name="order_id" string="Đơn hàng"/>
+                <separator/>
+                <filter string="Điểm nghẽn (Bottlenecks)" name="filter_bottlenecks" domain="[('is_bottleneck', '=', True)]"/>
+                <filter string="Kéo dài &gt; 7 ngày" name="filter_long_duration" domain="[('duration_days', '&gt;', 7)]"/>
+                <separator/>
+                <filter string="1. Lead -> Contact" name="filter_lead_to_contact" domain="[('transition_type', '=', 'lead_to_contact')]"/>
+                <filter string="2. Contact -> Deal" name="filter_contact_to_deal" domain="[('transition_type', '=', 'contact_to_deal')]"/>
+                <filter string="3. Deal -> Sale" name="filter_deal_to_sale" domain="[('transition_type', '=', 'deal_to_sale')]"/>
+                <filter string="4. Sale -> Invoice" name="filter_sale_to_invoice" domain="[('transition_type', '=', 'sale_to_invoice')]"/>
+                <filter string="5. Invoice -> Repeat" name="filter_invoice_to_repeat" domain="[('transition_type', '=', 'invoice_to_repeat')]"/>
+                <group>
+                    <filter string="Bước chuyển đổi" name="group_by_transition_type" context="{'group_by': 'transition_type'}"/>
+                    <filter string="Khách hàng" name="group_by_customer" context="{'group_by': 'customer_id'}"/>
+                    <filter string="Trạng thái Điểm nghẽn" name="group_by_bottleneck" context="{'group_by': 'is_bottleneck'}"/>
+                    <filter string="Thời điểm bắt đầu (Tháng)" name="group_by_start_month" context="{'group_by': 'start_datetime:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- 7a. Action Báo cáo Chuyển đổi & Bottleneck -->
+    <record id="action_sgt_customer_journey_transition_report" model="ir.actions.act_window">
+        <field name="name">Báo cáo Chuyển đổi &amp; Bottleneck Hành trình</field>
+        <field name="res_model">sgt.customer.journey.transition</field>
+        <field name="view_mode">graph,pivot,kanban,list,form</field>
+        <field name="search_view_id" ref="view_sgt_customer_journey_transition_search"/>
+        <field name="context">{'search_default_group_by_transition_type': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có dữ liệu chuyển đổi hành trình để phân tích.
+            </p>
+            <p>
+                Báo cáo này tính toán thời gian trung bình giữa các bước (Lead -&gt; Contact -&gt; Deal -&gt; Sale -&gt; Invoice -&gt; Repeat Purchase) và tự động nhận diện giai đoạn kéo dài nhất (Bottleneck).
+            </p>
+        </field>
+    </record>
+
+    <!-- 7b. Action Chuyên biệt: Điểm nghẽn (Bottlenecks) -->
+    <record id="action_sgt_customer_journey_bottlenecks_only" model="ir.actions.act_window">
+        <field name="name">Phân tích Điểm nghẽn (Bottlenecks)</field>
+        <field name="res_model">sgt.customer.journey.transition</field>
+        <field name="view_mode">graph,kanban,list,pivot,form</field>
+        <field name="search_view_id" ref="view_sgt_customer_journey_transition_search"/>
+        <field name="context">{'search_default_group_by_transition_type': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Không có điểm nghẽn nào trong hệ thống!
+            </p>
+            <p>
+                Tất cả các giai đoạn hành trình khách hàng đang vận hành trơn tru và không bị gián đoạn.
+            </p>
+        </field>
+    </record>
+
+    <!-- 8. Server Action: Tính toán lại Bottleneck -->
+    <record id="action_server_recompute_journey_bottlenecks" model="ir.actions.server">
+        <field name="name">Tính toán lại Thời gian Chuyển đổi &amp; Bottlenecks</field>
+        <field name="model_id" ref="model_sgt_customer_journey_transition"/>
+        <field name="binding_model_id" ref="model_sgt_customer_journey_transition"/>
+        <field name="state">code</field>
+        <field name="code">
+            model.compute_all_transitions()
+        </field>
+    </record>
+</odoo>

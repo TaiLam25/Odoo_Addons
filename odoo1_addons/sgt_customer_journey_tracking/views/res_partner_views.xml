@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kế thừa Form View của res.partner để hiển thị Timeline Hành trình Khách hàng -->
+    <record id="view_partner_form_customer_journey" model="ir.ui.view">
+        <field name="name">res.partner.form.customer.journey</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <!-- 1. Thêm Smart Button Hành trình vào button_box -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_journey_timeline"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-history"
+                        invisible="journey_event_count == 0">
+                    <div class="o_stat_info">
+                        <field name="journey_event_count" class="o_stat_value"/>
+                        <span class="o_stat_text">Journey</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <!-- 2. Thêm Tab 'Customer Journey' vào notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Customer Journey" name="customer_journey">
+                    <!-- Các trường dữ liệu ẩn để phục vụ điều kiện hiển thị động của thanh tiến trình -->
+                    <field name="journey_current_stage" invisible="1"/>
+                    <field name="journey_has_repeat_purchase" invisible="1"/>
+                    <field name="journey_event_count" invisible="1"/>
+
+                    <!-- Sơ đồ Thanh tiến trình Hành trình Khách hàng ĐỘNG (Dynamic Customer Journey Pipeline) -->
+                    <div class="card p-3 mb-3 bg-light border-0 shadow-sm rounded">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-dark fs-6">
+                                <i class="fa fa-sitemap me-2 text-primary" title="Tiến trình"/>Tiến trình Hành trình Khách hàng (Động theo Khách hàng)
+                            </span>
+                            <span class="small text-muted">
+                                <i class="fa fa-info-circle me-1" title="Thông tin"/>Tự động sáng màu &amp; đánh dấu hoàn thành theo tiến độ thực tế
+                            </span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between text-center pt-2">
+                            <!-- Bước 1: LEAD -->
+                            <div class="flex-fill">
+                                <!-- Đã hoàn thành -->
+                                <div invisible="journey_current_stage in (False, 'lead')" class="p-2 rounded border border-success bg-success-subtle shadow-sm">
+                                    <div class="small text-success fw-bold"><i class="fa fa-check-circle me-1"/>1. LEAD</div>
+                                    <div class="fs-4 text-success my-1"><i class="fa fa-bullhorn" title="Lead"/></div>
+                                    <span class="badge bg-success text-white"><i class="fa fa-check me-1"/>Đã qua</span>
+                                </div>
+                                <!-- Đang ở bước này -->
+                                <div invisible="journey_current_stage != 'lead'" class="p-2 rounded border border-2 border-primary bg-primary-subtle shadow">
+                                    <div class="small text-primary fw-bold"><i class="fa fa-dot-circle-o me-1"/>1. LEAD</div>
+                                    <div class="fs-4 text-primary my-1"><i class="fa fa-bullhorn" title="Lead"/></div>
+                                    <span class="badge bg-primary text-white"><i class="fa fa-flag me-1"/>HIỆN TẠI</span>
+                                </div>
+                                <!-- Chưa tới -->
+                                <div invisible="journey_current_stage" class="p-2 rounded border bg-white opacity-50 shadow-sm">
+                                    <div class="small text-muted fw-bold">1. LEAD</div>
+                                    <div class="fs-4 text-secondary my-1"><i class="fa fa-bullhorn" title="Lead"/></div>
+                                    <span class="small text-muted">Chưa tới</span>
+                                </div>
+                            </div>
+
+                            <!-- Mũi tên 1 -> 2 -->
+                            <div>
+                                <i invisible="journey_current_stage in (False, 'lead')" class="fa fa-arrow-right text-success fw-bold fs-5" title="Đã qua"/>
+                                <i invisible="journey_current_stage not in (False, 'lead')" class="fa fa-arrow-right text-muted opacity-50 fs-5" title="Chưa tới"/>
+                            </div>
+
+                            <!-- Bước 2: CONTACT -->
+                            <div class="flex-fill">
+                                <!-- Đã hoàn thành -->
+                                <div invisible="journey_current_stage in (False, 'lead', 'contact')" class="p-2 rounded border border-success bg-success-subtle shadow-sm">
+                                    <div class="small text-success fw-bold"><i class="fa fa-check-circle me-1"/>2. CONTACT</div>
+                                    <div class="fs-4 text-success my-1"><i class="fa fa-address-card" title="Contact"/></div>
+                                    <span class="badge bg-success text-white"><i class="fa fa-check me-1"/>Đã qua</span>
+                                </div>
+                                <!-- Đang ở bước này -->
+                                <div invisible="journey_current_stage != 'contact'" class="p-2 rounded border border-2 border-primary bg-primary-subtle shadow">
+                                    <div class="small text-primary fw-bold"><i class="fa fa-dot-circle-o me-1"/>2. CONTACT</div>
+                                    <div class="fs-4 text-primary my-1"><i class="fa fa-address-card" title="Contact"/></div>
+                                    <span class="badge bg-primary text-white"><i class="fa fa-flag me-1"/>HIỆN TẠI</span>
+                                </div>
+                                <!-- Chưa tới -->
+                                <div invisible="journey_current_stage not in (False, 'lead')" class="p-2 rounded border bg-white opacity-50 shadow-sm">
+                                    <div class="small text-muted fw-bold">2. CONTACT</div>
+                                    <div class="fs-4 text-secondary my-1"><i class="fa fa-address-card" title="Contact"/></div>
+                                    <span class="small text-muted">Chưa tới</span>
+                                </div>
+                            </div>
+
+                            <!-- Mũi tên 2 -> 3 -->
+                            <div>
+                                <i invisible="journey_current_stage in (False, 'lead', 'contact')" class="fa fa-arrow-right text-success fw-bold fs-5" title="Đã qua"/>
+                                <i invisible="journey_current_stage not in (False, 'lead', 'contact')" class="fa fa-arrow-right text-muted opacity-50 fs-5" title="Chưa tới"/>
+                            </div>
+
+                            <!-- Bước 3: DEAL -> SALE (Giai đoạn Điểm nghẽn quy trình) -->
+                            <div class="flex-fill">
+                                <!-- Đã hoàn thành (Khách đã vượt qua bước này thành công) -->
+                                <div invisible="journey_current_stage in (False, 'lead', 'contact', 'deal')" class="p-2 rounded border border-success bg-success-subtle shadow-sm">
+                                    <div class="small text-success fw-bold"><i class="fa fa-check-circle me-1"/>3. DEAL -&gt; SALE</div>
+                                    <div class="fs-4 text-success my-1"><i class="fa fa-handshake-o" title="Deal to Sale"/></div>
+                                    <span class="badge bg-success text-white"><i class="fa fa-check me-1"/>Đã qua</span>
+                                </div>
+                                <!-- Đang ở bước này (Cảnh báo khách hàng đang bị mắc kẹt tại điểm nghẽn) -->
+                                <div invisible="journey_current_stage != 'deal'" class="p-2 rounded border border-2 border-danger bg-danger-subtle shadow">
+                                    <div class="small text-danger fw-bold"><i class="fa fa-fire me-1"/>3. DEAL -&gt; SALE</div>
+                                    <div class="fs-4 text-danger my-1"><i class="fa fa-fire" title="Điểm nghẽn"/></div>
+                                    <span class="badge bg-danger text-white"><i class="fa fa-exclamation-triangle me-1"/>ĐIỂM NGHẼN (ĐANG KẸT)</span>
+                                </div>
+                                <!-- Chưa tới -->
+                                <div invisible="journey_current_stage not in (False, 'lead', 'contact')" class="p-2 rounded border bg-white opacity-50 shadow-sm">
+                                    <div class="small text-muted fw-bold">3. DEAL -&gt; SALE</div>
+                                    <div class="fs-4 text-secondary my-1"><i class="fa fa-handshake-o" title="Deal to Sale"/></div>
+                                    <span class="small text-muted">Chưa tới</span>
+                                </div>
+                            </div>
+
+                            <!-- Mũi tên 3 -> 4 -->
+                            <div>
+                                <i invisible="journey_current_stage in (False, 'lead', 'contact', 'deal')" class="fa fa-arrow-right text-success fw-bold fs-5" title="Đã qua"/>
+                                <i invisible="journey_current_stage not in (False, 'lead', 'contact', 'deal')" class="fa fa-arrow-right text-muted opacity-50 fs-5" title="Chưa tới"/>
+                            </div>
+
+                            <!-- Bước 4: SALE -->
+                            <div class="flex-fill">
+                                <!-- Đã hoàn thành -->
+                                <div invisible="journey_current_stage in (False, 'lead', 'contact', 'deal', 'sale')" class="p-2 rounded border border-success bg-success-subtle shadow-sm">
+                                    <div class="small text-success fw-bold"><i class="fa fa-check-circle me-1"/>4. SALE</div>
+                                    <div class="fs-4 text-success my-1"><i class="fa fa-shopping-cart" title="Sale"/></div>
+                                    <span class="badge bg-success text-white"><i class="fa fa-check me-1"/>Đã qua</span>
+                                </div>
+                                <!-- Đang ở bước này -->
+                                <div invisible="journey_current_stage != 'sale'" class="p-2 rounded border border-2 border-primary bg-primary-subtle shadow">
+                                    <div class="small text-primary fw-bold"><i class="fa fa-dot-circle-o me-1"/>4. SALE</div>
+                                    <div class="fs-4 text-primary my-1"><i class="fa fa-shopping-cart" title="Sale"/></div>
+                                    <span class="badge bg-primary text-white"><i class="fa fa-flag me-1"/>HIỆN TẠI</span>
+                                </div>
+                                <!-- Chưa tới -->
+                                <div invisible="journey_current_stage not in (False, 'lead', 'contact', 'deal')" class="p-2 rounded border bg-white opacity-50 shadow-sm">
+                                    <div class="small text-muted fw-bold">4. SALE</div>
+                                    <div class="fs-4 text-secondary my-1"><i class="fa fa-shopping-cart" title="Sale"/></div>
+                                    <span class="small text-muted">Chưa tới</span>
+                                </div>
+                            </div>
+
+                            <!-- Mũi tên 4 -> 5 -->
+                            <div>
+                                <i invisible="journey_current_stage in (False, 'lead', 'contact', 'deal', 'sale')" class="fa fa-arrow-right text-success fw-bold fs-5" title="Đã qua"/>
+                                <i invisible="journey_current_stage not in (False, 'lead', 'contact', 'deal', 'sale')" class="fa fa-arrow-right text-muted opacity-50 fs-5" title="Chưa tới"/>
+                            </div>
+
+                            <!-- Bước 5: INVOICE -->
+                            <div class="flex-fill">
+                                <!-- Đã hoàn thành -->
+                                <div invisible="journey_current_stage != 'repeat_purchase'" class="p-2 rounded border border-success bg-success-subtle shadow-sm">
+                                    <div class="small text-success fw-bold"><i class="fa fa-check-circle me-1"/>5. INVOICE</div>
+                                    <div class="fs-4 text-success my-1"><i class="fa fa-file-text-o" title="Invoice"/></div>
+                                    <span class="badge bg-success text-white"><i class="fa fa-check me-1"/>Đã qua</span>
+                                </div>
+                                <!-- Đang ở bước này -->
+                                <div invisible="journey_current_stage != 'invoice'" class="p-2 rounded border border-2 border-primary bg-primary-subtle shadow">
+                                    <div class="small text-primary fw-bold"><i class="fa fa-dot-circle-o me-1"/>5. INVOICE</div>
+                                    <div class="fs-4 text-primary my-1"><i class="fa fa-file-text-o" title="Invoice"/></div>
+                                    <span class="badge bg-primary text-white"><i class="fa fa-flag me-1"/>HIỆN TẠI</span>
+                                </div>
+                                <!-- Chưa tới -->
+                                <div invisible="journey_current_stage not in (False, 'lead', 'contact', 'deal', 'sale')" class="p-2 rounded border bg-white opacity-50 shadow-sm">
+                                    <div class="small text-muted fw-bold">5. INVOICE</div>
+                                    <div class="fs-4 text-secondary my-1"><i class="fa fa-file-text-o" title="Invoice"/></div>
+                                    <span class="small text-muted">Chưa tới</span>
+                                </div>
+                            </div>
+
+                            <!-- Mũi tên 5 -> 6 -->
+                            <div>
+                                <i invisible="journey_current_stage != 'repeat_purchase'" class="fa fa-arrow-right text-success fw-bold fs-5" title="Đã qua"/>
+                                <i invisible="journey_current_stage == 'repeat_purchase'" class="fa fa-arrow-right text-muted opacity-50 fs-5" title="Chưa tới"/>
+                            </div>
+
+                            <!-- Bước 6: REPEAT PURCHASE -->
+                            <div class="flex-fill">
+                                <!-- Đã đạt được (Khách hàng thân thiết) -->
+                                <div invisible="journey_current_stage != 'repeat_purchase'" class="p-2 rounded border border-2 border-warning bg-warning-subtle shadow">
+                                    <div class="small text-warning fw-bold"><i class="fa fa-star me-1"/>6. REPEAT</div>
+                                    <div class="fs-4 text-warning my-1"><i class="fa fa-trophy" title="Repeat Purchase"/></div>
+                                    <span class="badge bg-warning text-dark"><i class="fa fa-star me-1"/>MUA LẠI</span>
+                                </div>
+                                <!-- Chưa đạt được -->
+                                <div invisible="journey_current_stage == 'repeat_purchase'" class="p-2 rounded border bg-white opacity-50 shadow-sm">
+                                    <div class="small text-muted fw-bold">6. REPEAT</div>
+                                    <div class="fs-4 text-secondary my-1"><i class="fa fa-refresh" title="Repeat"/></div>
+                                    <span class="small text-muted">Chưa mua lại</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thanh trạng thái tóm tắt giai đoạn -->
+                    <div class="alert alert-info d-flex align-items-center justify-content-between p-3 mb-3 rounded" role="alert">
+                        <div>
+                            <strong>Giai đoạn hành trình hiện tại: </strong>
+                            <field name="journey_current_stage" widget="badge" class="ms-2 fs-6"
+                                   decoration-muted="journey_current_stage == 'lead'"
+                                   decoration-info="journey_current_stage == 'contact'"
+                                   decoration-warning="journey_current_stage == 'deal'"
+                                   decoration-primary="journey_current_stage in ('sale', 'invoice')"
+                                   decoration-success="journey_current_stage == 'repeat_purchase'"/>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span invisible="not journey_has_repeat_purchase" class="badge bg-success text-white p-2">
+                                <i class="fa fa-star me-1" title="Tái mua"/>Khách hàng Thân thiết (Đã Mua lại)
+                            </span>
+                            <span class="text-muted ms-2">
+                                <i class="fa fa-calendar-check-o me-1" title="Số sự kiện"/>Tổng số sự kiện: <strong><field name="journey_event_count" readonly="1"/></strong>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 1. Danh sách Thời gian Chuyển đổi giữa các bước & Điểm nghẽn (Đưa lên trên để thấy ngay) -->
+                    <group string="Phân tích Thời gian Chuyển đổi &amp; Điểm nghẽn (Journey Transitions)" invisible="not journey_transition_ids">
+                        <field name="journey_transition_ids" nolabel="1">
+                            <list string="Journey Transitions" 
+                                  default_order="is_bottleneck desc, duration_days desc, start_datetime desc"
+                                  decoration-danger="is_bottleneck"
+                                  decoration-bf="is_bottleneck"
+                                  create="0" delete="0" edit="0">
+                                <field name="transition_type" widget="badge"/>
+                                <field name="start_datetime"/>
+                                <field name="end_datetime"/>
+                                <field name="duration_days" string="Thời gian (Ngày)" widget="badge"
+                                       decoration-danger="is_bottleneck"
+                                       decoration-warning="duration_days &gt; 10 and not is_bottleneck"
+                                       decoration-muted="duration_days &lt;= 10"/>
+                                <field name="duration_hours" string="Thời gian (Giờ)"/>
+                                <field name="is_bottleneck" string="Điểm nghẽn (Bottleneck)" widget="boolean"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <!-- 2. Danh sách Dòng thời gian Sự kiện chi tiết (Customer Journey Timeline) -->
+                    <group string="Nhật ký Dòng thời gian Sự kiện (Customer Journey Timeline)">
+                        <field name="journey_event_ids" nolabel="1">
+                            <list string="Customer Journey Timeline" default_order="datetime desc, id desc" create="0" delete="0" edit="0">
+                                <field name="datetime"/>
+                                <field name="stage" widget="badge"
+                                       decoration-muted="stage == 'lead'"
+                                       decoration-info="stage == 'contact'"
+                                       decoration-warning="stage == 'deal'"
+                                       decoration-primary="stage in ('sale', 'invoice')"
+                                       decoration-success="stage == 'repeat_purchase'"/>
+                                <field name="event_type"/>
+                                <field name="name"/>
+                                <field name="record_model" optional="show"/>
+                                <field name="record_ref" optional="show"/>
+                                <field name="user_id" widget="many2one_avatar_user"/>
+                                <button name="action_open_record" type="object" string="Xem bản ghi" icon="fa-external-link" title="Mở bản ghi nguồn nghiệp vụ"/>
+                            </list>
+                        </field>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

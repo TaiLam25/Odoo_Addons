@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_lost_recycle" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.lost.recycle</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="52"/>
+        <field name="inherit_id" ref="crm.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='crm']" position="inside">
+                <block title="Tái sinh Deal Lost (CRM Lost Recycle)" id="sgt_lost_recycle_settings">
+                    <setting id="sgt_lost_recycle_target_stage" string="Cột tiếp nhận Deal tái sinh" help="Deal tái sinh sẽ tự động được phân loại vào cột stage tương ứng theo định dạng: '[Stage trước khi Lost] Lost' (ví dụ: 'New Lost', 'Proposition Lost',...). Hệ thống sẽ tự động tạo mới cột nếu chưa có, và tự động tái sử dụng nếu cột đã tồn tại.">
+                        <div class="text-muted mt8">
+                            <i class="fa fa-info-circle me-1 text-primary"/>
+                            Tự động định tuyến theo công đoạn gốc trước khi Lost: <b>&lt;Tên Stage trước khi Lost&gt; Lost</b> (Ví dụ: <i>New Lost</i>, <i>Proposition Lost</i>, <i>Qualified Lost</i>,...). Tự động tạo cột mới nếu chưa có và tự động gom vào cột đã có.
+                        </div>
+                    </setting>
+                    <setting id="sgt_lost_recycle_time_config" string="Thời gian lưu trong Lost trước khi tái sinh" help="Cấu hình thời gian deal Lost (Đủ dữ liệu) phải lưu lại trước khi được tự động tái sinh. Khi cần test bạn có thể chọn đơn vị là Giây (Seconds) hoặc Phút (Minutes), khi chạy thực tế chọn Ngày (Days).">
+                        <div class="content-group">
+                            <div class="row mt16">
+                                <label for="crm_recycle_value" class="col-lg-4 o_light_label" string="Thời gian chờ"/>
+                                <div class="col-lg-8 d-flex align-items-center gap-2">
+                                    <field name="crm_recycle_value" class="oe_inline" style="width: 80px;"/>
+                                    <field name="crm_recycle_unit" class="oe_inline" style="width: 170px;"/>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

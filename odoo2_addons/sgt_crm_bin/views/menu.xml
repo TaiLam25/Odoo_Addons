@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_crm_bin_queue"
+              name="CRM-010 Bin Queue"
+              parent="crm.crm_menu_config"
+              action="action_crm_bin_queue"
+              sequence="93"
+              groups="base.group_system"/>
+    <menuitem id="menu_crm_bin_purge_log"
+              name="CRM-010 Bin Purge Snapshots"
+              parent="crm.crm_menu_config"
+              action="action_crm_bin_purge_log"
+              sequence="94"
+              groups="base.group_system,sales_team.group_sale_manager"/>
+</odoo>

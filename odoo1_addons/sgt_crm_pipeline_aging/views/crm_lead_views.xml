@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kế thừa Form View của crm.lead -->
+    <record id="crm_lead_view_form_inherit_aging" model="ir.ui.view">
+        <field name="name">crm.lead.view.form.inherit.aging</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Thời gian giai đoạn (SLA)" name="stage_aging">
+                    <group>
+                        <group string="Thông tin tuổi thọ Deal">
+                            <field name="entered_stage_date" readonly="1"/>
+                            <field name="stage_age_days" bold="1" readonly="1"/>
+                            <field name="stage_max_days" readonly="1"/>
+                            <field name="overdue_days" bold="1" readonly="1" invisible="not is_stage_overdue"/>
+                        </group>
+                        <group string="Trạng thái">
+                            <field name="is_stage_overdue" invisible="1"/>
+                            <field name="stage_status_label" bold="1" readonly="1"/>
+                            <field name="aging_bracket" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kế thừa List View của crm.lead (Odoo 19 dùng thẻ list) -->
+    <record id="crm_case_tree_view_oppor_inherit_aging" model="ir.ui.view">
+        <field name="name">crm.case.tree.view.oppor.inherit.aging</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_tree_view_oppor"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes">
+                <attribute name="decoration-danger">is_stage_overdue</attribute>
+            </xpath>
+            <xpath expr="//field[@name='stage_id']" position="after">
+                <field name="entered_stage_date" optional="show"/>
+                <field name="stage_age_days" bold="1" optional="show" decoration-danger="is_stage_overdue"/>
+                <field name="is_stage_overdue" column_invisible="1"/>
+                <field name="stage_status_label" bold="1" optional="show" widget="badge" decoration-danger="is_stage_overdue" decoration-success="not is_stage_overdue and stage_status_label != 'ĐÃ KẾT THÚC'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kế thừa Kanban View của crm.lead -->
+    <record id="crm_case_kanban_view_leads_inherit_aging" model="ir.ui.view">
+        <field name="name">crm.case.kanban.view.leads.inherit.aging</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="inside">
+                <field name="stage_age_days"/>
+                <field name="is_stage_overdue"/>
+                <field name="stage_status_label"/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/*[1]" position="before">
+                <div t-if="record.is_stage_overdue.raw_value" class="mb-1">
+                    <span class="badge bg-danger text-white fw-bold">QUÁ HẠN: <t t-out="record.stage_age_days.raw_value"/> NGÀY</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

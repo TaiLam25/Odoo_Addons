@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Thêm checkbox is_lost vào Form view của Stage -->
+    <record id="crm_stage_form_inherit_stage_age" model="ir.ui.view">
+        <field name="name">crm.stage.form.inherit.stage.age</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_won']" position="after">
+                <field name="is_lost"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Thêm cột is_lost vào List/Tree view của Stage -->
+    <record id="crm_stage_tree_inherit_stage_age" model="ir.ui.view">
+        <field name="name">crm.stage.tree.inherit.stage.age</field>
+        <field name="model">crm.stage</field>
+        <field name="inherit_id" ref="crm.crm_stage_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_won']" position="after">
+                <field name="is_lost"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

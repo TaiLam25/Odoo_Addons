@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kế thừa Partner Form View -->
+    <record id="view_partner_form_hubspot_contact" model="ir.ui.view">
+        <field name="name">res.partner.form.hubspot.contact</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_sync_to_hubspot" 
+                            type="object" 
+                            string="Đẩy lên HubSpot" 
+                            class="btn-primary" 
+                            icon="fa-cloud-upload"
+                            invisible="is_company"/>
+                    <button name="action_pull_from_hubspot" 
+                            type="object" 
+                            string="Kéo từ HubSpot" 
+                            class="btn-secondary" 
+                            icon="fa-cloud-download"
+                            invisible="is_company or not x_hubspot_contact_id"/>
+                    <field name="x_hubspot_sync_status" widget="statusbar" statusbar_visible="pending,success,failed"/>
+                </header>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="HubSpot Sync" name="hubspot_sync" invisible="is_company">
+                    <group>
+                        <group string="Thông tin liên kết &amp; Trạng thái">
+                            <field name="x_hubspot_contact_id"/>
+                            <field name="x_hubspot_sync_status"/>
+                            <field name="x_hubspot_sync_date"/>
+                            <field name="x_hubspot_retry_count"/>
+                            <field name="x_hubspot_synced_hash"/>
+                            <field name="mobile"/>
+                        </group>
+                        <group string="Lỗi &amp; Nhật ký đồng bộ">
+                            <field name="x_hubspot_sync_error" invisible="not x_hubspot_sync_error"/>
+                            <field name="x_hubspot_sync_log"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Kế thừa Partner Filter/Search View -->
+    <record id="view_res_partner_filter_hubspot" model="ir.ui.view">
+        <field name="name">res.partner.select.hubspot</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='inactive']" position="after">
+                <separator/>
+                <filter string="HubSpot Đã đồng bộ" name="hubspot_success" domain="[('x_hubspot_sync_status', '=', 'success')]"/>
+                <filter string="HubSpot Chờ đồng bộ" name="hubspot_pending" domain="[('x_hubspot_sync_status', '=', 'pending')]"/>
+                <filter string="HubSpot Lỗi đồng bộ" name="hubspot_failed" domain="[('x_hubspot_sync_status', '=', 'failed')]"/>
+                <filter string="Chưa liên kết HubSpot" name="hubspot_no_id" domain="[('x_hubspot_contact_id', '=', False), ('is_company', '=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Server Action: Kéo từ HubSpot (Incremental) -->
+    <record id="action_trigger_hubspot_contact_sync" model="ir.actions.server">
+        <field name="name">Đồng bộ từ HubSpot</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="state">code</field>
+        <field name="code">
+model._cron_sync_hubspot_contacts()
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'title': 'Hoàn tất',
+        'message': 'Đã hoàn tất đồng bộ Contacts từ HubSpot về Odoo.',
+        'type': 'success',
+        'sticky': False,
+    }
+}
+        </field>
+    </record>
+
+    <!-- Server Action: Đồng bộ 2 chiều (Odoo ↔ HubSpot) -->
+    <record id="action_trigger_hubspot_contact_sync_2way" model="ir.actions.server">
+        <field name="name">Đồng bộ 2 chiều (Odoo ↔ HubSpot)</field>
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="state">code</field>
+        <field name="code">
+model._cron_sync_hubspot_contacts()
+model._cron_push_pending_to_hubspot()
+action = {
+    'type': 'ir.actions.client',
+    'tag': 'display_notification',
+    'params': {
+        'title': 'Hoàn tất đồng bộ 2 chiều',
+        'message': 'Đã hoàn tất đồng bộ 2 chiều Contacts giữa Odoo và HubSpot!',
+        'type': 'success',
+        'sticky': False,
+    }
+}
+        </field>
+    </record>
+
+    <menuitem id="menu_trigger_hubspot_contact_sync_2way"
+              name="Đồng bộ HubSpot (2 chiều)"
+              parent="contacts.menu_contacts"
+              action="action_trigger_hubspot_contact_sync_2way"
+              sequence="99"/>
+</odoo>

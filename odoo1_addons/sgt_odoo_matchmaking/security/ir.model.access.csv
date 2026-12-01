@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mm_lead_base_user,mm.lead.base.user,model_mm_lead,base.group_user,0,0,0,0
+access_mm_lead_user,mm.lead.user,model_mm_lead,group_matchmaking_user,1,1,1,0
+access_mm_lead_manager,mm.lead.manager,model_mm_lead,group_matchmaking_manager,1,1,1,1
+access_mm_lead_system,mm.lead.system,model_mm_lead,base.group_system,1,1,1,1
+access_mm_stage_user,mm.stage.user,model_mm_stage,group_matchmaking_user,1,0,0,0
+access_mm_stage_manager,mm.stage.manager,model_mm_stage,group_matchmaking_manager,1,1,1,1
+access_mm_stage_system,mm.stage.system,model_mm_stage,base.group_system,1,1,1,1

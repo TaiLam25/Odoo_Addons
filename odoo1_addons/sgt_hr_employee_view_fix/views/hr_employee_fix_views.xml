@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Clean Odoo 19 list view for hr.employee.
+        It deliberately avoids a custom js_class and only uses standard fields,
+        so ListArchParser always receives a real <list> root.
+    -->
+    <record id="view_employee_list_sgt_clean" model="ir.ui.view">
+        <field name="name">sgt.hr.employee.list.clean</field>
+        <field name="model">hr.employee</field>
+        <field name="priority" eval="50"/>
+        <field name="arch" type="xml">
+            <list string="Employees" duplicate="false" sample="1">
+                <field name="avatar_128"
+                       widget="image"
+                       options="{'size': [24, 24], 'img_class': 'rounded-3'}"
+                       width="30"
+                       nolabel="1"/>
+                <field name="name" readonly="1"/>
+                <field name="work_phone" class="o_force_ltr" optional="show"/>
+                <field name="work_email" optional="show"/>
+                <field name="department_id" optional="show"/>
+                <field name="job_id" optional="show"/>
+                <field name="parent_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!--
+        The standard Employees action has an ir.actions.act_window.view row for
+        list mode with no concrete view_id. Bind that row explicitly to the clean
+        list above, so clicking the List icon cannot resolve to a malformed view.
+    -->
+    <record id="hr.act_hr_employee_tree_view" model="ir.actions.act_window.view">
+        <field name="view_id" ref="view_employee_list_sgt_clean"/>
+    </record>
+
+    <!--
+        Odoo 19 Community's standard Employees action help contains image URLs for
+        optional/Enterprise modules (sign, payroll, planning, appraisal, documents,
+        etc.). When those addons are absent, the browser logs 404s. Replace the
+        help with a lightweight local message: no external module icons, no 404s.
+    -->
+    <record id="hr.open_view_employee_list_my" model="ir.actions.act_window">
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first employee.</p>
+        </field>
+    </record>
+</odoo>

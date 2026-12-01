@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu Danh mục sản phẩm Match Making trong Cấu hình Contacts -->
+    <menuitem id="menu_mm_product_category_contacts"
+              name="Danh mục sản phẩm Match Making"
+              parent="contacts.res_partner_menu_config"
+              action="action_mm_product_category"
+              sequence="30"/>
+</odoo>

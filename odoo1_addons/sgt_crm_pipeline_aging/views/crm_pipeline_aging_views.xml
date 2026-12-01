@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PIVOT VIEW: Báo cáo ma trận Stage x Salesperson -->
+    <record id="crm_pipeline_aging_view_pivot" model="ir.ui.view">
+        <field name="name">crm.pipeline.aging.view.pivot</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <pivot string="Báo cáo tuổi thọ Pipeline" sample="1">
+                <field name="stage_id" type="row"/>
+                <field name="aging_bracket" type="row"/>
+                <field name="user_id" type="col"/>
+                <field name="expected_revenue" type="measure"/>
+                <field name="stage_age_days" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- GRAPH VIEW: Biểu đồ cột chồng phân bổ tuổi deal theo stage -->
+    <record id="crm_pipeline_aging_view_graph" model="ir.ui.view">
+        <field name="name">crm.pipeline.aging.view.graph</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <graph string="Báo cáo tuổi thọ Pipeline" type="bar" sample="1" stacked="1">
+                <field name="stage_id"/>
+                <field name="aging_bracket"/>
+                <field name="expected_revenue" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- LIST VIEW BÁO CÁO: Danh sách chi tiết tuổi thọ từng deal (Odoo 19 dùng thẻ list) -->
+    <record id="crm_pipeline_aging_view_list" model="ir.ui.view">
+        <field name="name">crm.pipeline.aging.view.list</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <list string="Danh sách tuổi thọ Deal" decoration-danger="is_stage_overdue">
+                <field name="name" bold="1" decoration-danger="is_stage_overdue"/>
+                <field name="partner_id"/>
+                <field name="stage_id"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="team_id" optional="hide"/>
+                <field name="entered_stage_date"/>
+                <field name="stage_max_days"/>
+                <field name="stage_age_days" bold="1" decoration-danger="is_stage_overdue"/>
+                <field name="overdue_days" bold="1" decoration-danger="is_stage_overdue"/>
+                <field name="aging_bracket"/>
+                <field name="stage_status_label" bold="1" widget="badge" decoration-danger="is_stage_overdue" decoration-success="not is_stage_overdue"/>
+                <field name="expected_revenue" sum="Tổng doanh thu kỳ vọng" bold="1"/>
+                <field name="is_stage_overdue" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW BÁO CÁO: Bộ lọc và gom nhóm -->
+    <record id="crm_pipeline_aging_view_search" model="ir.ui.view">
+        <field name="name">crm.pipeline.aging.view.search</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <field name="stage_id"/>
+                
+                <separator/>
+                <filter string="Deal đang mở" name="filter_open" domain="[('active', '=', True), ('stage_id.is_won', '=', False)]"/>
+                <filter string="Deal quá hạn" name="filter_overdue" domain="[('is_stage_overdue', '=', True)]"/>
+                <filter string="Deal trong hạn" name="filter_on_time" domain="[('active', '=', True), ('stage_id.is_won', '=', False), ('is_stage_overdue', '=', False)]"/>
+
+                <separator/>
+                <filter string="0 - 7 ngày" name="bracket_1" domain="[('aging_bracket', '=', 'bracket_1')]"/>
+                <filter string="8 - 14 ngày" name="bracket_2" domain="[('aging_bracket', '=', 'bracket_2')]"/>
+                <filter string="15 - 30 ngày" name="bracket_3" domain="[('aging_bracket', '=', 'bracket_3')]"/>
+                <filter string="Trên 30 ngày" name="bracket_4" domain="[('aging_bracket', '=', 'bracket_4')]"/>
+
+                <group>
+                    <filter string="Giai đoạn" name="group_by_stage" context="{'group_by': 'stage_id'}"/>
+                    <filter string="Người phụ trách" name="group_by_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Khoảng tuổi" name="group_by_bracket" context="{'group_by': 'aging_bracket'}"/>
+                    <filter string="Trạng thái quá hạn" name="group_by_overdue" context="{'group_by': 'is_stage_overdue'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION: Mở báo cáo Pipeline Aging -->
+    <record id="action_crm_pipeline_aging_report" model="ir.actions.act_window">
+        <field name="name">Báo cáo tuổi thọ Pipeline</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('crm_pipeline_aging_view_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('crm_pipeline_aging_view_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('crm_pipeline_aging_view_list')}),
+        ]"/>
+        <field name="search_view_id" ref="crm_pipeline_aging_view_search"/>
+        <field name="domain">[('active', '=', True), ('stage_id.is_won', '=', False)]</field>
+        <field name="context">{
+            'search_default_filter_open': 1,
+            'search_default_group_by_stage': 1,
+        }</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có dữ liệu tuổi thọ Pipeline.
+            </p>
+            <p>
+                Báo cáo giúp phát hiện các Deal nằm quá lâu tại từng giai đoạn để kịp thời xử lý.
+            </p>
+        </field>
+    </record>
+
+    <!-- MENU: CRM > Báo cáo > Báo cáo tuổi thọ Pipeline -->
+    <menuitem id="menu_crm_pipeline_aging_report"
+              name="Báo cáo tuổi thọ Pipeline"
+              parent="crm.crm_menu_report"
+              action="action_crm_pipeline_aging_report"
+              sequence="25"/>
+</odoo>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. New -->
+        <record id="hrm_stage_new" model="hrm.stage">
+            <field name="name">New</field>
+            <field name="sequence">1</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#3b82f6</field>
+        </record>
+
+        <!-- 2. Call -->
+        <record id="hrm_stage_call" model="hrm.stage">
+            <field name="name">Call</field>
+            <field name="sequence">2</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#60a5fa</field>
+        </record>
+
+        <!-- 3. Interview Appointment -->
+        <record id="hrm_stage_appointment" model="hrm.stage">
+            <field name="name">Interview Appointment</field>
+            <field name="sequence">3</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#06b6d4</field>
+        </record>
+
+        <!-- 4. Interview -->
+        <record id="hrm_stage_interview" model="hrm.stage">
+            <field name="name">Interview</field>
+            <field name="sequence">4</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#f59e0b</field>
+        </record>
+
+        <!-- 5. Pass Interview -->
+        <record id="hrm_stage_pass_interview" model="hrm.stage">
+            <field name="name">Pass Interview</field>
+            <field name="sequence">5</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#10b981</field>
+        </record>
+
+        <!-- 6. Job Received -->
+        <record id="hrm_stage_receive_job_probation" model="hrm.stage">
+            <field name="name">Job Received</field>
+            <field name="sequence">6</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#34d399</field>
+        </record>
+
+        <!-- 7. Onboard -->
+        <record id="hrm_stage_onboard" model="hrm.stage">
+            <field name="name">Onboard</field>
+            <field name="sequence">7</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#a7f3d0</field>
+        </record>
+
+        <!-- 8. Account Created -->
+        <record id="hrm_stage_create_account" model="hrm.stage">
+            <field name="name">Account Created</field>
+            <field name="sequence">8</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#c084fc</field>
+        </record>
+
+        <!-- 9. Asset Received -->
+        <record id="hrm_stage_receive_asset" model="hrm.stage">
+            <field name="name">Asset Received</field>
+            <field name="sequence">9</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#818cf8</field>
+        </record>
+
+        <!-- 10. Pass Probation -->
+        <record id="hrm_stage_pass_probation" model="hrm.stage">
+            <field name="name">Pass Probation</field>
+            <field name="sequence">10</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#4ade80</field>
+        </record>
+
+        <!-- 11. Official -->
+        <record id="hrm_stage_receive_job_official" model="hrm.stage">
+            <field name="name">Official</field>
+            <field name="sequence">11</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#22c55e</field>
+        </record>
+
+        <!-- 12. 1/3 Month -->
+        <record id="hrm_stage_one_third_month" model="hrm.stage">
+            <field name="name">1/3 Month</field>
+            <field name="sequence">12</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#16a34a</field>
+        </record>
+
+        <!-- 13. 2/3 Month -->
+        <record id="hrm_stage_two_third_month" model="hrm.stage">
+            <field name="name">2/3 Month</field>
+            <field name="sequence">13</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#15803d</field>
+        </record>
+
+        <!-- 14. Done -->
+        <record id="hrm_stage_done" model="hrm.stage">
+            <field name="name">Done (Completed)</field>
+            <field name="sequence">14</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#1e3a8a</field>
+        </record>
+
+        <!-- 15. Handover -->
+        <record id="hrm_stage_handover" model="hrm.stage">
+            <field name="name">Handover</field>
+            <field name="sequence">15</field>
+            <field name="is_loss" eval="False"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#64748b</field>
+        </record>
+
+        <!-- 16. Loss -->
+        <record id="hrm_stage_loss" model="hrm.stage">
+            <field name="name">Loss</field>
+            <field name="sequence">16</field>
+            <field name="is_loss" eval="True"/>
+            <field name="fold" eval="False"/>
+            <field name="color_hex">#ef4444</field>
+        </record>
+    </data>
+</odoo>

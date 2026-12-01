@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. List View Sự kiện Hành trình -->
+    <record id="view_sgt_customer_journey_event_list" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.event.list</field>
+        <field name="model">sgt.customer.journey.event</field>
+        <field name="arch" type="xml">
+            <list string="Lịch sử Sự kiện Hành trình" default_order="datetime desc, id desc">
+                <field name="datetime"/>
+                <field name="customer_id"/>
+                <field name="stage" widget="badge" 
+                       decoration-muted="stage == 'lead'" 
+                       decoration-info="stage == 'contact'" 
+                       decoration-warning="stage == 'deal'" 
+                       decoration-primary="stage in ('sale', 'invoice')" 
+                       decoration-success="stage == 'repeat_purchase'"/>
+                <field name="event_type"/>
+                <field name="name"/>
+                <field name="record_model" optional="show"/>
+                <field name="record_id" optional="hide"/>
+                <field name="record_ref" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <button name="action_open_record" type="object" string="Xem bản ghi" icon="fa-external-link" title="Mở bản ghi nguồn nghiệp vụ"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- 2. Form View Sự kiện Hành trình -->
+    <record id="view_sgt_customer_journey_event_form" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.event.form</field>
+        <field name="model">sgt.customer.journey.event</field>
+        <field name="arch" type="xml">
+            <form string="Chi tiết Sự kiện Hành trình">
+                <header>
+                    <button name="action_open_record" type="object" string="Mở Bản Ghi Nguồn" class="btn-primary" icon="fa-external-link"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Tiêu đề Sự kiện"/>
+                        <h1><field name="name" placeholder="Tên sự kiện..."/></h1>
+                    </div>
+                    <group>
+                        <group string="Khách hàng &amp; Giai đoạn">
+                            <field name="customer_id"/>
+                            <field name="stage" widget="badge"
+                                   decoration-muted="stage == 'lead'"
+                                   decoration-info="stage == 'contact'"
+                                   decoration-warning="stage == 'deal'"
+                                   decoration-primary="stage in ('sale', 'invoice')"
+                                   decoration-success="stage == 'repeat_purchase'"/>
+                            <field name="event_type"/>
+                            <field name="datetime"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </group>
+                        <group string="Bản ghi Nguồn nghiệp vụ">
+                            <field name="record_model"/>
+                            <field name="record_id"/>
+                            <field name="record_ref"/>
+                            <field name="lead_id" invisible="not lead_id"/>
+                            <field name="order_id" invisible="not order_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- 3. Search View Sự kiện Hành trình -->
+    <record id="view_sgt_customer_journey_event_search" model="ir.ui.view">
+        <field name="name">sgt.customer.journey.event.search</field>
+        <field name="model">sgt.customer.journey.event</field>
+        <field name="arch" type="xml">
+            <search string="Tìm kiếm Sự kiện Hành trình">
+                <field name="customer_id" string="Khách hàng"/>
+                <field name="name" string="Tên sự kiện"/>
+                <field name="record_model" string="Model nguồn"/>
+                <field name="user_id" string="Người thực hiện"/>
+                <separator/>
+                <filter string="Lead" name="filter_stage_lead" domain="[('stage', '=', 'lead')]"/>
+                <filter string="Contact" name="filter_stage_contact" domain="[('stage', '=', 'contact')]"/>
+                <filter string="Deal" name="filter_stage_deal" domain="[('stage', '=', 'deal')]"/>
+                <filter string="Sale" name="filter_stage_sale" domain="[('stage', '=', 'sale')]"/>
+                <filter string="Invoice" name="filter_stage_invoice" domain="[('stage', '=', 'invoice')]"/>
+                <filter string="Repeat Purchase" name="filter_stage_repeat" domain="[('stage', '=', 'repeat_purchase')]"/>
+                <separator/>
+                <filter string="Deal Thành công (Won)" name="filter_won" domain="[('event_type', '=', 'deal_won')]"/>
+                <filter string="Mua lại (Repeat)" name="filter_repeat_sale" domain="[('event_type', '=', 'repeat_sale_confirmed')]"/>
+                <group>
+                    <filter string="Khách hàng" name="group_by_customer" context="{'group_by': 'customer_id'}"/>
+                    <filter string="Giai đoạn" name="group_by_stage" context="{'group_by': 'stage'}"/>
+                    <filter string="Loại sự kiện" name="group_by_event_type" context="{'group_by': 'event_type'}"/>
+                    <filter string="Người thực hiện" name="group_by_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Thời gian (Tháng)" name="group_by_datetime_month" context="{'group_by': 'datetime:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- 4. Action Mở Danh sách Sự kiện -->
+    <record id="action_sgt_customer_journey_event" model="ir.actions.act_window">
+        <field name="name">Lịch sử Hành trình Khách hàng</field>
+        <field name="res_model">sgt.customer.journey.event</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_sgt_customer_journey_event_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Chưa có sự kiện hành trình nào được ghi nhận.
+            </p>
+            <p>
+                Hệ thống sẽ tự động ghi nhận các sự kiện khi Lead, Contact, Deal, Sale Order và Hóa đơn phát sinh hoặc chuyển trạng thái.
+            </p>
+        </field>
+    </record>
+
+    <!-- 5. Server Action: Khởi tạo Lịch sử Hành trình từ Dữ liệu Sẵn có -->
+    <record id="action_server_init_journey_history" model="ir.actions.server">
+        <field name="name">Đồng bộ Lịch sử Hành trình từ CRM &amp; Bán hàng</field>
+        <field name="model_id" ref="model_sgt_customer_journey_event"/>
+        <field name="binding_model_id" ref="model_sgt_customer_journey_event"/>
+        <field name="state">code</field>
+        <field name="code">
+            action = model.action_init_history_from_existing_data()
+        </field>
+    </record>
+</odoo>

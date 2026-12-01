@@ -1,0 +1,507 @@
+/* ==========================================================================
+   SAIGON TRADE ENTERPRISE SALES KPI DASHBOARD
+   Brand Identity: Saigon Trade (#C91D25, #FDEBEC, #F7F7F8, #202124)
+   Clean, Professional, Minimalist UI - No Decorative Icons
+   ========================================================================== */
+
+.sgt-sales-kpi-dashboard {
+    height: 100%;
+    min-height: 100%;
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    background-color: #F7F7F8;
+    color: #202124;
+    padding: 24px 32px 60px 32px;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+    /* 1. HERO HEADER SECTION (White card with 5px red border-left) */
+    .sgt-dashboard-hero {
+        background: #FFFFFF;
+        border-radius: 14px;
+        padding: 22px 28px;
+        border: 1px solid #E5E7EB;
+        border-left: 5px solid #C91D25;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        margin-bottom: 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+
+        .sgt-hero-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #202124;
+            margin: 0 0 4px 0;
+            letter-spacing: -0.02em;
+        }
+
+        .sgt-hero-subtitle {
+            font-size: 0.88rem;
+            color: #6B7280;
+            margin: 0;
+        }
+
+        .sgt-hero-badge {
+            background: #FDEBEC;
+            color: #C91D25;
+            border: 1px solid #FCA5A5;
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .sgt-hero-rate {
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+
+            &.rate-success {
+                background: #DCFCE7;
+                color: #16A34A;
+                border: 1px solid #86EFAC;
+            }
+            &.rate-warning {
+                background: #FEF3C7;
+                color: #D97706;
+                border: 1px solid #FCD34D;
+            }
+            &.rate-danger {
+                background: #FEE2E2;
+                color: #DC2626;
+                border: 1px solid #FCA5A5;
+            }
+        }
+
+        .btn-sgt-primary {
+            background-color: #C91D25;
+            color: #FFFFFF;
+            border: 1px solid #C91D25;
+            font-weight: 600;
+            font-size: 0.84rem;
+            padding: 7px 16px;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+
+            &:hover {
+                background-color: #A9141B;
+                border-color: #A9141B;
+                color: #FFFFFF;
+            }
+        }
+
+        .btn-sgt-secondary {
+            background-color: #FFFFFF;
+            color: #374151;
+            border: 1px solid #E5E7EB;
+            font-weight: 600;
+            font-size: 0.84rem;
+            padding: 7px 16px;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+
+            &:hover {
+                background-color: #F9FAFB;
+                border-color: #D1D5DB;
+                color: #111827;
+            }
+        }
+    }
+
+    /* 2. FILTER BAR */
+    .sgt-filter-card {
+        background: #FFFFFF;
+        border-radius: 12px;
+        padding: 16px 20px;
+        border: 1px solid #E5E7EB;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        margin-bottom: 24px;
+
+        .filter-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6B7280;
+            margin-bottom: 4px;
+        }
+
+        .form-select, .form-control {
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            color: #202124;
+            padding: 6px 12px;
+            transition: border-color 0.15s ease;
+
+            &:focus {
+                border-color: #C91D25;
+                box-shadow: 0 0 0 3px rgba(201, 29, 37, 0.12);
+            }
+        }
+
+        .btn-filter-reset {
+            font-size: 0.84rem;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 6px 12px;
+            border: 1px solid #E5E7EB;
+            background: #FFFFFF;
+            color: #4B5563;
+
+            &:hover {
+                background: #F9FAFB;
+                color: #111827;
+            }
+        }
+    }
+
+    /* 3. KPI SCORECARDS (6 Cards) */
+    .sgt-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    @media (max-width: 1400px) {
+        .sgt-kpi-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .sgt-kpi-grid {
+            grid-template-columns: repeat(1, 1fr);
+        }
+    }
+
+    .sgt-kpi-card {
+        background: #FFFFFF;
+        border-radius: 12px;
+        padding: 18px 20px;
+        border: 1px solid #E5E7EB;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+
+        &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+            border-color: #FCA5A5;
+        }
+
+        &.highlight {
+            border-top: 3px solid #C91D25;
+        }
+
+        .sgt-kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .sgt-kpi-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #6B7280;
+        }
+
+        .sgt-kpi-value {
+            font-size: 1.55rem;
+            font-weight: 800;
+            color: #202124;
+            line-height: 1.2;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+        }
+
+        .sgt-kpi-value.red-accent {
+            color: #C91D25 !important;
+        }
+
+        .sgt-kpi-value.green-accent {
+            color: #16A34A !important;
+        }
+
+        .sgt-kpi-sub {
+            font-size: 0.78rem;
+            color: #6B7280;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sgt-mini-progress {
+            height: 5px;
+            background-color: #E5E7EB;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+
+            .sgt-mini-progress-bar {
+                height: 100%;
+                background-color: #C91D25;
+                border-radius: 3px;
+                transition: width 0.5s ease;
+
+                &.bar-success {
+                    background-color: #16A34A;
+                }
+            }
+        }
+    }
+
+    /* 4. CHARTS SECTION */
+    .sgt-charts-grid {
+        margin-bottom: 24px;
+
+        .sgt-chart-card {
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 20px 24px;
+            border: 1px solid #E5E7EB;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+
+            .sgt-chart-header {
+                margin-bottom: 16px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #F3F4F6;
+
+                .sgt-chart-title {
+                    font-size: 0.95rem;
+                    font-weight: 700;
+                    color: #202124;
+                }
+
+                .sgt-chart-subtitle {
+                    font-size: 0.78rem;
+                    color: #6B7280;
+                    margin-top: 2px;
+                }
+            }
+
+            .canvas-container {
+                position: relative;
+                flex-grow: 1;
+                min-height: 270px;
+                max-height: 320px;
+                width: 100%;
+            }
+        }
+    }
+
+    /* 5. LEADERBOARD TABLE SECTION */
+    .sgt-leaderboard-card {
+        background: #FFFFFF;
+        border-radius: 12px;
+        padding: 20px 24px;
+        border: 1px solid #E5E7EB;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+
+        .sgt-table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #F3F4F6;
+
+            .sgt-table-title {
+                font-size: 1rem;
+                font-weight: 700;
+                color: #202124;
+            }
+
+            .sgt-table-count {
+                font-size: 0.8rem;
+                color: #6B7280;
+                background: #F3F4F6;
+                padding: 4px 12px;
+                border-radius: 99px;
+                font-weight: 600;
+            }
+        }
+
+        .table-responsive {
+            border-radius: 8px;
+        }
+
+        .table-sgt {
+            margin-bottom: 0;
+            vertical-align: middle;
+
+            thead th {
+                background: #F9FAFB;
+                color: #4B5563;
+                font-size: 0.72rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                border-bottom: 1px solid #E5E7EB;
+                padding: 10px 14px;
+                white-space: nowrap;
+            }
+
+            tbody tr {
+                transition: background-color 0.12s ease;
+
+                &:hover {
+                    background-color: #F9FAFB;
+                }
+
+                td {
+                    padding: 11px 14px;
+                    font-size: 0.84rem;
+                    border-bottom: 1px solid #F3F4F6;
+                    white-space: nowrap;
+                    color: #202124;
+                }
+            }
+
+            .rank-num {
+                display: inline-block;
+                width: 26px;
+                height: 26px;
+                line-height: 26px;
+                text-align: center;
+                border-radius: 6px;
+                font-weight: 700;
+                font-size: 0.78rem;
+                background: #F3F4F6;
+                color: #4B5563;
+
+                &.rank-top1 {
+                    background: #FDEBEC;
+                    color: #C91D25;
+                    font-weight: 800;
+                }
+                &.rank-top2 {
+                    background: #FEF3C7;
+                    color: #B45309;
+                }
+                &.rank-top3 {
+                    background: #E0E7FF;
+                    color: #4338CA;
+                }
+            }
+
+            .user-name-cell {
+                font-weight: 600;
+                color: #202124;
+            }
+
+            .pacing-tag {
+                font-size: 0.72rem;
+                font-weight: 600;
+                padding: 3px 8px;
+                border-radius: 6px;
+                display: inline-block;
+
+                &.tag-ahead {
+                    background: #DCFCE7;
+                    color: #16A34A;
+                }
+                &.tag-on_track {
+                    background: #E0F2FE;
+                    color: #0369A1;
+                }
+                &.tag-behind {
+                    background: #FEF3C7;
+                    color: #B45309;
+                }
+                &.tag-critical {
+                    background: #FEE2E2;
+                    color: #DC2626;
+                }
+            }
+
+            .btn-table-sgt {
+                font-size: 0.76rem;
+                font-weight: 600;
+                padding: 4px 10px;
+                border-radius: 6px;
+                border: 1px solid #E5E7EB;
+                background: #FFFFFF;
+                color: #374151;
+                transition: all 0.15s ease;
+
+                &:hover {
+                    background: #F3F4F6;
+                    border-color: #D1D5DB;
+                }
+
+                &.btn-table-danger {
+                    color: #C91D25;
+                    border-color: #FCA5A5;
+                    background: #FDEBEC;
+
+                    &:hover {
+                        background: #FEE2E2;
+                        border-color: #F87171;
+                    }
+                }
+            }
+        }
+    }
+
+    /* 6. EMPTY & LOADING STATES */
+    .sgt-empty-card {
+        background: #FFFFFF;
+        border: 2px dashed #D1D5DB;
+        border-radius: 14px;
+        padding: 50px 20px;
+        text-align: center;
+        margin: 24px 0;
+
+        .empty-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .empty-subtitle {
+            font-size: 0.88rem;
+            color: #6B7280;
+            margin-bottom: 16px;
+        }
+    }
+
+    .sgt-loading-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 20px;
+
+        .spinner-border {
+            width: 2.5rem;
+            height: 2.5rem;
+            color: #C91D25;
+        }
+
+        .loading-text {
+            margin-top: 14px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #6B7280;
+        }
+    }
+}

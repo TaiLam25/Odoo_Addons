@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_crm_lead_form_social_crm" model="ir.ui.view">
+        <field name="name">crm.lead.form.social.crm</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet/notebook" position="inside">
+
+                <page string="Social CRM">
+
+                    <group>
+                        <group>
+                            <field name="x_social_platform"/>
+                            <field name="x_social_profile_name"/>
+                            <field name="x_social_external_id"/>
+                            <field name="x_social_api_created"/>
+                        </group>
+
+                        <group>
+                            <field name="x_social_profile_url"/>
+                            <field name="x_social_page_url"/>
+                            <field name="x_social_post_url"/>
+                            <field name="x_social_last_sync"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <field name="x_social_post_text"
+                               nolabel="1"
+                               placeholder="Social post text..."/>
+                    </group>
+
+                    <separator string="Social Actions"/>
+
+                    <button name="action_open_social_profile"
+                            type="object"
+                            string="Open Social Profile"
+                            class="btn-primary"
+                            icon="fa-external-link"/>
+
+                    <button name="action_open_social_post"
+                            type="object"
+                            string="Open Social Post"
+                            icon="fa-external-link"/>
+
+                    <button name="action_view_social_logs"
+                            type="object"
+                            string="Social Interactions"
+                            icon="fa-comments"/>
+
+                    <field name="x_social_log_count"
+                           readonly="1"/>
+
+                    <field name="x_social_log_ids" nolabel="1">
+                        <list>
+                            <field name="create_date"/>
+                            <field name="action"/>
+                            <field name="social_channel_id"/>
+                            <field name="user_id"/>
+                            <field name="message"/>
+                            <field name="result"/>
+                        </list>
+                    </field>
+
+                </page>
+
+            </xpath>
+
+        </field>
+    </record>
+
+    <record id="view_crm_lead_social_deals_list" model="ir.ui.view">
+        <field name="name">crm.lead.social.deals.list</field>
+        <field name="model">crm.lead</field>
+        <field name="arch" type="xml">
+            <list string="Social CRM Deals">
+                <field name="name" string="Deal Name"/>
+                <field name="partner_id" string="Customer"/>
+                <field name="x_social_platform" string="Platform" widget="badge"/>
+                <field name="x_social_profile_name" string="Profile Name"/>
+                <field name="phone" string="Phone"/>
+                <field name="email_from" string="Email"/>
+                <field name="x_social_last_sync" string="Last Sync"/>
+                <field name="x_social_log_count" string="Logs"/>
+                <field name="stage_id" string="Stage"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_social_crm_deals" model="ir.actions.act_window">
+        <field name="name">Social Deals</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_crm_lead_social_deals_list"/>
+        <field name="domain">[("x_social_api_created", "=", True)]</field>
+        <field name="context">{"default_type": "opportunity", "default_x_social_api_created": True}</field>
+    </record>
+
+    <menuitem
+        id="menu_social_deals"
+        name="Social Deals"
+        parent="menu_social_crm_root"
+        action="action_social_crm_deals"
+        sequence="5"
+    />
+
+</odoo>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- KANBAN: badge số ngày từ lúc tạo deal tô màu + thanh tiến độ theo màu + thẻ đỏ lên đầu -->
+    <record id="crm_lead_kanban_stage_age" model="ir.ui.view">
+        <field name="name">crm.lead.kanban.stage.age</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_case_kanban_view_leads"/>
+        <field name="priority">50</field>
+        <field name="arch" type="xml">
+            <xpath expr="//kanban" position="attributes">
+                <attribute name="default_order">age_sort asc, priority desc, id desc</attribute>
+            </xpath>
+            <xpath expr="//progressbar" position="replace">
+                <progressbar field="age_state"
+                             colors='{"green": "success", "yellow": "warning", "red": "danger"}'
+                             sum_field="expected_revenue"/>
+            </xpath>
+            <xpath expr="//kanban" position="inside">
+                <field name="age_state"/>
+                <field name="age_total_days"/>
+                <field name="age_won_label"/>
+                <field name="age_display"/>
+                <field name="age_unit"/>
+            </xpath>
+            <xpath expr="//t[@t-name='card']/*[1]" position="before">
+                <div t-if="record.age_won_label.raw_value" class="o_gearea_age d-flex align-items-center gap-1 mb-1">
+                    <span class="badge rounded-pill o_gearea_age_won" title="Thời gian từ khi tạo deal đến khi Won">
+                        <i class="fa fa-trophy me-1"/>Won sau <t t-out="record.age_won_label.raw_value"/>
+                    </span>
+                </div>
+                <div t-if="record.age_state.raw_value and record.age_state.raw_value !== 'done'"
+                     class="o_gearea_age d-flex align-items-center gap-1 mb-1">
+                    <span t-attf-class="badge rounded-pill o_gearea_age_badge o_gearea_age_{{ record.age_state.raw_value }}"
+                          t-attf-title="{{ record.age_unit.raw_value === 'minutes' ? 'Số phút từ khi tạo deal' : 'Số ngày từ khi tạo deal' }}">
+                        <i class="fa fa-clock-o me-1"/><t t-out="record.age_display.raw_value or (record.age_total_days.raw_value + 'm')"/>
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- SEARCH: lọc / nhóm theo màu -->
+    <record id="crm_lead_search_stage_age" model="ir.ui.view">
+        <field name="name">crm.lead.search.stage.age</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.view_crm_case_opportunities_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Đỏ (tồn đọng lâu)" name="age_red" domain="[('age_state', '=', 'red')]"/>
+                <filter string="Vàng" name="age_yellow" domain="[('age_state', '=', 'yellow')]"/>
+                <filter string="Xanh" name="age_green" domain="[('age_state', '=', 'green')]"/>
+                <filter string="Màu tồn đọng" name="groupby_age_state" context="{'group_by': 'age_state'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- FORM: xem số ngày từ lúc tạo và màu tồn đọng -->
+    <record id="crm_lead_form_stage_age" model="ir.ui.view">
+        <field name="name">crm.lead.form.stage.age</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Thời gian của deal" name="stage_age">
+                    <group>
+                        <field name="create_date" string="Thời điểm tạo deal" readonly="1"/>
+                        <field name="age_display" string="Thời gian từ lúc tạo" readonly="1"/>
+                        <field name="age_total_days" string="Số lượng (phút/ngày)" readonly="1"/>
+                        <field name="age_state" string="Màu tồn đọng"/>
+                        <field name="age_won_at" invisible="not age_won_at"/>
+                        <field name="age_won_label" invisible="not age_won_label"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

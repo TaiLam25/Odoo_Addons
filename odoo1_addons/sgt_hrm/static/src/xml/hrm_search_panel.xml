@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-inherit="web.SearchPanel.Regular" t-inherit-mode="extension">
+        <xpath expr="//header[contains(@class, 'o_search_panel_section_header')]" position="replace">
+            <header class="o_search_panel_section_header pt-4 pb-2 text-uppercase cursor-pointer d-flex align-items-center mt-3"
+                    t-on-click="() => this.toggleSectionCollapse(section.id)"
+                    style="padding-right: 15px !important;">
+                
+                <i t-attf-class="fa {{ section.icon }} o_search_panel_section_icon {{!section.color &amp;&amp; section.type == 'filter' ? 'text-warning' : !section.color ? 'text-primary': ''}} me-2 flex-shrink-0"
+                    t-att-style="section.color and ('color: ' + section.color)"/>
+                    
+                <b class="flex-grow-1 text-truncate" t-esc="section.description"/>
+                
+                <i t-attf-class="fa {{ this.isSectionCollapsed(section.id) ? 'fa-chevron-right' : 'fa-chevron-down' }} text-muted"
+                style="font-size: 16px !important; min-width: 16px !important; height: 16px !important; flex: 0 0 16px !important; margin-left: 8px; line-height: 1 !important;"/>
+                
+            </header>
+        </xpath>
+
+        <!-- Ẩn/hiện nội dung section dựa vào trạng thái thu gọn -->
+        <xpath expr="//section/t[@t-call='web.SearchPanel.Section']" position="replace">
+            <!-- SỬA: Thêm this. vào trước isSectionCollapsed -->
+            <t t-if="!this.isSectionCollapsed(section.id)">
+                <t t-call="web.SearchPanel.Section"/>
+            </t>
+        </xpath>
+    </t>
+
+</templates>

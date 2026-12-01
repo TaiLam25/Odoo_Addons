@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Kế thừa Partner Form View để thêm nút Find Matching Companies và Match Making Profile -->
+    <record id="view_partner_form_matchmaking_recommendation" model="ir.ui.view">
+        <field name="name">res.partner.form.matchmaking.recommendation</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="priority">25</field>
+        <field name="arch" type="xml">
+            <!-- Nút Stat Button trong Button Box -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_find_matching_companies"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-search">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Find Matching</span>
+                        <span class="o_stat_text">Companies</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <!-- Tab Hồ sơ Match Making trên Form Contact -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Match Making Profile" name="matchmaking_profile">
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-light rounded border shadow-sm">
+                        <div>
+                            <h5 class="mb-0 text-primary">
+                                <i class="fa fa-handshake-o me-2" title="Match Making"/>Hồ sơ kết nối Match Making &amp; Đề xuất
+                            </h5>
+                            <small class="text-muted">
+                                Cập nhật thông tin Danh mục sản phẩm, Ngành nghề, Loại đối tác (Buyer/Seller) và Sự kiện để nhận đề xuất Top 10 đối tác phù hợp nhất.
+                            </small>
+                        </div>
+                        <button name="action_find_matching_companies" 
+                                type="object" 
+                                string="Find Matching Companies" 
+                                class="btn btn-primary fw-bold" 
+                                icon="fa-search"/>
+                    </div>
+                    <group>
+                        <group string="Phân loại &amp; Lĩnh vực">
+                            <field name="matchmaking_type" widget="radio" options="{'horizontal': true}"/>
+                            <field name="industry_id" options="{'no_create_edit': True}" placeholder="Chọn ngành nghề kinh doanh..."/>
+                            <field name="country_id" options="{'no_create_edit': True}" placeholder="Chọn quốc gia..."/>
+                        </group>
+                        <group string="Ngành hàng &amp; Sự kiện tham gia">
+                            <field name="product_category_ids" widget="many2many_tags" options="{'no_create_edit': True}" placeholder="Chọn các danh mục sản phẩm..."/>
+                            <field name="event_ids" widget="many2many_tags" options="{'no_create_edit': True}" placeholder="Chọn các sự kiện / hội chợ đã tham gia..."/>
+                        </group>
+                    </group>
+                    <group string="Chi tiết sản phẩm / Dịch vụ cung ứng hoặc tìm mua">
+                        <field name="product_details" nolabel="1" placeholder="Mô tả cụ thể về năng lực sản xuất, quy cách sản phẩm, chứng chỉ chất lượng hoặc tiêu chuẩn hàng hóa tìm mua..."/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

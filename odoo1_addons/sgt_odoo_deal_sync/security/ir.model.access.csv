@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_sgt_odoo_deal_sync_log_user,sgt.odoo.deal.sync.log.user,model_sgt_odoo_deal_sync_log,base.group_user,1,1,1,0
+access_sgt_odoo_deal_sync_log_manager,sgt.odoo.deal.sync.log.manager,model_sgt_odoo_deal_sync_log,sales_team.group_sale_manager,1,1,1,1

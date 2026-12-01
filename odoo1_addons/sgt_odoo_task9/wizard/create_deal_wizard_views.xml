@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View Wizard -->
+    <record id="view_crm_create_deal_wizard_form" model="ir.ui.view">
+        <field name="name">crm.create.deal.wizard.form</field>
+        <field name="model">crm.create.deal.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Tạo CRM Deal hàng loạt">
+                <sheet>
+                    <group>
+                        <group string="Thông tin Deal">
+                            <field name="name" placeholder="Ví dụ: Cơ hội triển khai Odoo 2026..."/>
+                            <field name="expected_revenue" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                        </group>
+                        <group string="Thông tin Sự kiện">
+                            <field name="event_id" options="{'no_create_edit': True}"/>
+                            <field name="event_location" placeholder="Tự động điền theo Event hoặc nhập thủ công"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ghi chú (Notes)" name="notes">
+                            <field name="description" placeholder="Nhập ghi chú chi tiết cho các Deal sẽ tạo..."/>
+                        </page>
+                        <page string="Danh sách Contact được chọn" name="contacts">
+                            <field name="partner_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="email"/>
+                                    <field name="phone"/>
+                                    <field name="company_type"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button name="action_create_deals" string="Tạo Deal" type="object" class="btn-primary"/>
+                    <button string="Hủy" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action Binding trên res.partner list view -->
+    <record id="action_crm_create_deal_wizard" model="ir.actions.act_window">
+        <field name="name">Tạo CRM Deal hàng loạt</field>
+        <field name="res_model">crm.create.deal.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_crm_create_deal_wizard_form"/>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="base.model_res_partner"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>

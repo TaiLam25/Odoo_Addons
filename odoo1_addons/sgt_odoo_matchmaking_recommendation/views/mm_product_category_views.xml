@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View: Danh mục sản phẩm Match Making -->
+    <record id="view_mm_product_category_tree" model="ir.ui.view">
+        <field name="name">mm.product.category.list</field>
+        <field name="model">mm.product.category</field>
+        <field name="arch" type="xml">
+            <list string="Danh mục sản phẩm Match Making" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="partner_count" string="Số doanh nghiệp"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View: Danh mục sản phẩm Match Making -->
+    <record id="view_mm_product_category_form" model="ir.ui.view">
+        <field name="name">mm.product.category.form</field>
+        <field name="model">mm.product.category</field>
+        <field name="arch" type="xml">
+            <form string="Danh mục sản phẩm Match Making">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Tên danh mục sản phẩm"/>
+                        <h1>
+                            <field name="name" placeholder="Ví dụ: Nông sản, Dệt may, Thủy sản..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="Ví dụ: AGRI, TEXTILE..."/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Mô tả ngành hàng / sản phẩm">
+                        <field name="description" placeholder="Mô tả tiêu chuẩn, phân nhóm sản phẩm..."/>
+                    </group>
+                    <notebook>
+                        <page string="Doanh nghiệp thuộc danh mục" name="partners">
+                            <field name="partner_ids" readonly="1">
+                                <list string="Doanh nghiệp">
+                                    <field name="name"/>
+                                    <field name="matchmaking_type"/>
+                                    <field name="industry_id"/>
+                                    <field name="country_id"/>
+                                    <field name="email"/>
+                                    <field name="phone"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action: Danh mục sản phẩm Match Making -->
+    <record id="action_mm_product_category" model="ir.actions.act_window">
+        <field name="name">Danh mục sản phẩm Match Making</field>
+        <field name="res_model">mm.product.category</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Tạo danh mục sản phẩm phục vụ kết nối Match Making đầu tiên!
+            </p>
+        </field>
+    </record>
+</odoo>

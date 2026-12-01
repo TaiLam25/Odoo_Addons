@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Form View của Wizard -->
+    <record id="view_sgt_sales_kpi_batch_wizard_form" model="ir.ui.view">
+        <field name="name">sgt.sales.kpi.batch.wizard.form</field>
+        <field name="model">sgt.sales.kpi.batch.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Thiết lập nhanh KPI Sales theo tháng">
+                <sheet>
+                    <div class="alert alert-info d-flex align-items-center mb-3" role="alert">
+                        <i class="fa fa-info-circle fa-2x me-3" title="Hướng dẫn"/>
+                        <div>
+                            <strong>Thiết lập nhanh KPI:</strong> Chọn kỳ đánh giá mới, lọc theo nhóm hoặc chọn nhân viên, nhập chỉ tiêu mẫu rồi bấm <em>"Lọc &amp; Nạp nhân viên"</em>. Bạn có thể chỉnh sửa trực tiếp chỉ tiêu của từng nhân viên trên bảng trước khi lưu.
+                        </div>
+                    </div>
+
+                    <group>
+                        <group string="1. Kỳ đánh giá &amp; Nguồn doanh số">
+                            <label for="period_month" string="Kỳ đánh giá (Tháng / Năm)"/>
+                            <div class="o_row">
+                                <field name="period_month"/>
+                                <span> / </span>
+                                <field name="period_year"/>
+                            </div>
+                            <field name="period" readonly="1" class="fw-bold text-primary"/>
+                            <field name="kpi_source" widget="radio" options="{'horizontal': true}"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="2. Bộ lọc nhân sự">
+                            <field name="team_id" placeholder="Chọn nhóm Sales để lọc..."/>
+                            <field name="user_filter_ids" widget="many2many_tags"
+                                   placeholder="Chọn đích danh một số nhân viên..."/>
+                            <field name="only_without_kpi"/>
+                        </group>
+                    </group>
+
+                    <div class="card p-3 bg-light mb-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-5">
+                                <label for="default_target" class="fw-bold mb-1"/>
+                                <field name="default_target" widget="monetary"/>
+                            </div>
+                            <div class="col-md-7 d-flex gap-2 align-items-end mt-2 mt-md-0">
+                                <button name="action_load_employees" type="object"
+                                        string="Lọc &amp; Nạp danh sách"
+                                        class="btn btn-secondary"
+                                        icon="fa-filter"/>
+                                <button name="action_apply_default_target" type="object"
+                                        string="Áp dụng chỉ tiêu mẫu cho tất cả"
+                                        class="btn btn-outline-primary"
+                                        icon="fa-calculator"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Danh sách nhân viên &amp; Chỉ tiêu phân bổ" name="lines_page">
+                            <field name="line_ids">
+                                <list editable="bottom" create="1" delete="1">
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="team_id" optional="show"/>
+                                    <field name="target_amount" widget="monetary" sum="Tổng chỉ tiêu"/>
+                                    <field name="action_type" widget="badge"
+                                           decoration-success="action_type == 'create'"
+                                           decoration-warning="action_type == 'update'"
+                                           decoration-muted="action_type == 'skip'"/>
+                                    <field name="notes" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <div class="d-flex justify-content-end gap-4 mt-2">
+                                <span class="fw-bold">
+                                    Số lượng nhân viên: <field name="total_employees"/>
+                                </span>
+                                <span class="fw-bold text-success">
+                                    Tổng chỉ tiêu: <field name="total_target" widget="monetary"/>
+                                </span>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button name="action_confirm_batch" string="Xác nhận thiết lập KPI"
+                            type="object" class="btn-primary" icon="fa-check"/>
+                    <button special="cancel" string="Hủy bỏ" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action mở Wizard từ Menu / List view / Action dropdown -->
+    <record id="action_sgt_sales_kpi_batch_wizard" model="ir.actions.act_window">
+        <field name="name">Thiết lập nhanh KPI tháng mới</field>
+        <field name="res_model">sgt.sales.kpi.batch.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_sgt_sales_kpi"/>
+        <field name="binding_view_types">list</field>
+    </record>
+</odoo>
